@@ -1,0 +1,228 @@
+.studio-page__intro {
+	background: linear-gradient(
+		135deg,
+		rgba(33, 54, 95, 0.45),
+		rgba(51, 27, 86, 0.4)
+	);
+	border: 1px solid rgba(176, 203, 255, 0.25);
+	backdrop-filter: blur(14px);
+
+	p {
+		color: #d6e3fb;
+		line-height: 1.45;
+	}
+}
+
+.studio-page__settings,
+.preview-panel {
+	background: rgba(15, 23, 42, 0.62);
+	border: 1px solid rgba(171, 197, 255, 0.18);
+	backdrop-filter: blur(16px);
+	color: #d7e2f2;
+	box-shadow:
+		inset 0 1px 0 rgba(255, 255, 255, 0.1),
+		0 20px 40px rgba(2, 8, 20, 0.35);
+}
+
+.studio-page__grid {
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1rem;
+}
+
+.qr-panel {
+	display: flex;
+	flex-direction: column;
+	gap: 0.9rem;
+}
+
+.qr-panel__header p {
+	margin-top: 0.35rem;
+	color: #94a3b8;
+}
+
+.qr-panel__section {
+	background: linear-gradient(
+		140deg,
+		rgba(16, 28, 48, 0.8),
+		rgba(20, 20, 48, 0.7)
+	);
+	border: 1px solid rgba(146, 174, 238, 0.2);
+	border-radius: 0.65rem;
+	backdrop-filter: blur(12px);
+}
+
+.qr-panel__section .p-panel-header {
+	background: rgba(7, 14, 28, 0.7);
+	color: #e2ebf8;
+	border-bottom: 1px solid rgba(146, 174, 238, 0.2);
+}
+
+.qr-panel__section .p-panel-content {
+	background: transparent;
+	color: #d7e2f2;
+	display: flex;
+	flex-direction: column;
+	gap: 0.7rem;
+}
+
+.qr-panel__field-label {
+	display: inline-block;
+	font-size: 0.88rem;
+	font-weight: 600;
+	color: #d7e2f2;
+	margin-bottom: 0.25rem;
+}
+
+.qr-panel__hint {
+	margin: 0;
+	font-size: 0.82rem;
+	color: #93a4bd;
+}
+
+.qr-panel__row {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+}
+
+.qr-panel__row--inline {
+	.p-button {
+		width: 100%;
+	}
+}
+
+.qr-panel__row--space-between {
+	flex-direction: row;
+	justify-content: space-between;
+	align-items: center;
+}
+
+.qr-panel__logo-preview {
+	margin-top: 0.35rem;
+	padding: 0.5rem;
+	background: rgba(9, 17, 33, 0.65);
+	border: 1px solid rgba(146, 174, 238, 0.24);
+	border-radius: 0.5rem;
+	width: fit-content;
+}
+
+.qr-panel__file-name {
+	margin: 0;
+	font-size: 0.83rem;
+	color: #93a4bd;
+}
+
+.qr-panel__subheading {
+	font-size: 1rem;
+	font-weight: 700;
+	color: #dce8fa;
+}
+
+.qr-panel__color-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 0.75rem;
+}
+
+.qr-panel__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.65rem;
+}
+
+.qr-panel__message {
+	margin-top: 0.2rem;
+}
+
+.preview-panel {
+	height: 100%;
+}
+
+.preview-panel .p-panel-header {
+	background: rgba(7, 14, 28, 0.7);
+	color: #e2ebf8;
+	border-bottom: 1px solid rgba(146, 174, 238, 0.2);
+}
+
+.preview-panel .p-panel-content {
+	background: transparent;
+	color: #d7e2f2;
+}
+
+.preview-panel__header p {
+	margin: 0 0 0.45rem;
+	color: #94a3b8;
+}
+
+.preview-panel__canvas {
+	background: rgba(8, 16, 33, 0.7);
+	border: 1px dashed rgba(119, 154, 226, 0.45);
+	border-radius: 0.6rem;
+	min-height: 290px;
+	display: grid;
+	place-items: center;
+	padding: 1rem;
+	box-shadow: inset 0 0 45px rgba(127, 148, 255, 0.09);
+}
+
+.preview-panel__qr-host {
+	display: grid;
+	place-items: center;
+	width: 100%;
+	min-height: 260px;
+}
+
+.download-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 0.65rem;
+}
+
+.download-controls__button.p-button {
+	background: linear-gradient(120deg, #8b5cf6, #4f46e5);
+	border-color: #7c3aed;
+	font-weight: 700;
+	box-shadow:
+		0 0 0 1px rgba(167, 139, 250, 0.35),
+		0 14px 30px rgba(79, 70, 229, 0.45);
+}
+
+.download-controls__button.p-button:enabled:hover {
+	background: linear-gradient(120deg, #7c3aed, #4338ca);
+	border-color: #6d28d9;
+}
+
+.download-controls__warning {
+	margin-top: 0.1rem;
+}
+
+.preview-panel__footer-note {
+	margin: 0;
+	font-size: 0.86rem;
+	color: #9eb0c8;
+}
+
+@media (min-width: 768px) {
+	.qr-panel__row--inline {
+		flex-direction: row;
+		align-items: center;
+
+		.p-button {
+			width: auto;
+			white-space: nowrap;
+		}
+	}
+}
+
+@media (min-width: 992px) {
+	.studio-page__grid {
+		grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+		align-items: start;
+	}
+
+	.preview-panel {
+		position: sticky;
+		top: 1.5rem;
+	}
+}

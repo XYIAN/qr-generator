@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Xyian QR Studio
 
-## Getting Started
+## Purpose
 
-First, run the development server:
+Xyian QR Studio is a client-side QR code generator built with Next.js.
+It supports URL-based QR creation, logo branding, color customization,
+preview, and PNG download for internal marketing/operations workflows.
+
+## Tech Stack
+
+- Next.js App Router
+- TypeScript
+- PrimeReact
+- PrimeFlex
+- PrimeIcons
+- SCSS
+- `qr-code-styling`
+
+## Setup
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Run in development:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Create a production/static build:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Netlify build command (same output, explicit script):
 
-## Learn More
+```bash
+npm run build:netlify
+```
 
-To learn more about Next.js, take a look at the following resources:
+## Add Logos to `public/logos`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+1. Place logo files in `public/logos` (PNG recommended).
+2. Add each new logo path to `src/constants/logoOptions.ts`.
+3. Use public paths such as:
+	- `/logos/your-logo.png`
+	- `/logos/cpt-group-logo.png`
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+The app intentionally uses a constant list for logo choices and does not
+dynamically read the folder.
 
-## Deploy on Vercel
+## Netlify Deployment Notes
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- This project is configured for static export via `next.config.ts`:
+	- `output: 'export'`
+	- `images.unoptimized: true`
+- Build output is generated in the `out` directory.
+- In Netlify, set:
+	- Build command: `npm run build:netlify`
+	- Publish directory: `out`
+- No API routes or Netlify functions are required for this app.

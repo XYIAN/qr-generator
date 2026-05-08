@@ -1,0 +1,40 @@
+@use './appShell';
+@use './qrStudio';
+
+:root {
+	--surface-app: #060d1b;
+	--surface-card: rgba(17, 27, 45, 0.6);
+	--text-primary: #e8efff;
+	--text-muted: #9fb0c8;
+	--brand-primary: #7c5cff;
+	--border-soft: rgba(166, 192, 255, 0.2);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+html,
+body {
+	margin: 0;
+	padding: 0;
+	min-height: 100%;
+}
+
+body {
+	background:
+		radial-gradient(circle at 15% 15%, rgba(29, 78, 216, 0.25), transparent 38%),
+		radial-gradient(circle at 85% 85%, rgba(147, 51, 234, 0.2), transparent 40%),
+		linear-gradient(130deg, #040914, #0a1330 55%, #120d2e);
+	color: var(--text-primary);
+	background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
