@@ -46,6 +46,12 @@ describe('hasLowContrast', () => {
 		expect(hasLowContrast('#777777', '#888888')).toBe(true)
 	})
 
+	it('flips at the 3:1 threshold', () => {
+		// #999999 on white is about 2.85:1, #949494 on white about 3.03:1
+		expect(hasLowContrast('#999999', '#ffffff')).toBe(true)
+		expect(hasLowContrast('#949494', '#ffffff')).toBe(false)
+	})
+
 	it('is true for identical colours', () => {
 		expect(hasLowContrast('#123456', '#123456')).toBe(true)
 	})
