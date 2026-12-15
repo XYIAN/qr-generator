@@ -16,7 +16,7 @@
   "dependencies": {
     "next": "16.5.1",
     "primeflex": "^4.0.0",
-    "primeicons": "^7.0.0",
+    "primeicons": "^8.1.0",
     "primereact": "^10.9.7",
     "qr-code-styling": "^1.9.2",
     "react": "19.3.1",
