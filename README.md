@@ -50,10 +50,10 @@ npm run build:netlify
 2. Add each new logo path to `src/constants/logoOptions.ts`.
 3. Use public paths such as:
 	- `/logos/your-logo.png`
-	- `/logos/minimal-mark.svg`
+	- `/logos/diamond-mark.svg`
 
 The app intentionally uses a constant list for logo choices and does not
-dynamically read the folder. The two bundled files (`minimal-mark.svg`,
+dynamically read the folder. The two bundled files (`diamond-mark.svg`,
 `ring-mark.svg`) are neutral sample marks; you can also upload a logo in the app
 without adding it to the repo.
 

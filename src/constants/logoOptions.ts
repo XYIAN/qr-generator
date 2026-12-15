@@ -4,8 +4,8 @@ import type { LogoOption } from '@/types/qrTypes'
 // public/logos and list them here, or use the upload option in the app.
 export const logoOptions: LogoOption[] = [
 	{
-		label: 'Sample: Grid Mark',
-		value: '/logos/minimal-mark.svg',
+		label: 'Sample: Diamond Mark',
+		value: '/logos/diamond-mark.svg',
 	},
 	{
 		label: 'Sample: Ring Mark',
