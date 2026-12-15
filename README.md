@@ -1,5 +1,7 @@
 # Xyian QR Studio
 
+[![CI](https://github.com/XYIAN/qr-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/XYIAN/qr-generator/actions/workflows/ci.yml)
+
 ## Purpose
 
 Xyian QR Studio is a client-side QR code generator built with Next.js.
