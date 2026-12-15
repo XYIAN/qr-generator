@@ -6,7 +6,7 @@
 
 Xyian QR Studio is a client-side QR code generator built with Next.js.
 It supports URL-based QR creation, logo branding, color customization,
-preview, and PNG download for internal marketing/operations workflows.
+preview, and PNG download. Everything runs in the browser.
 
 ## Tech Stack
 
@@ -46,14 +46,16 @@ npm run build:netlify
 
 ## Add Logos to `public/logos`
 
-1. Place logo files in `public/logos` (PNG recommended).
+1. Place logo files in `public/logos` (PNG or SVG).
 2. Add each new logo path to `src/constants/logoOptions.ts`.
 3. Use public paths such as:
 	- `/logos/your-logo.png`
-	- `/logos/cpt-group-logo.png`
+	- `/logos/minimal-mark.svg`
 
 The app intentionally uses a constant list for logo choices and does not
-dynamically read the folder.
+dynamically read the folder. The two bundled files (`minimal-mark.svg`,
+`ring-mark.svg`) are neutral sample marks; you can also upload a logo in the app
+without adding it to the repo.
 
 ## Netlify Deployment Notes
 
