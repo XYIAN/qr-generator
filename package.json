@@ -11,21 +11,21 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "next": "16.2.6",
+    "next": "16.5.1",
     "primeflex": "^4.0.0",
     "primeicons": "^7.0.0",
-    "primereact": "^10.9.7",
+    "primereact": "^10.9.9",
     "qr-code-styling": "^1.9.2",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "sass": "^1.99.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sass": "^1.109.0"
   },
   "devDependencies": {
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.6",
+    "eslint-config-next": "16.5.1",
     "typescript": "^5"
   }
 }
