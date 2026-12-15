@@ -91,3 +91,7 @@ static host can serve.
 
 `netlify.toml` sets the build command, publish directory and Node version for
 Netlify. The project is not deployed anywhere at the moment.
+
+## License
+
+[MIT](LICENSE)
