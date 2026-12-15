@@ -73,7 +73,9 @@ the chosen error correction level.
 ### 4. Size and formats
 
 - Size presets in pixels (256, 512, 1024, 2048) and a custom value; quiet-zone
-	(margin) control with a warning below 4 modules.
+	(margin) control with a warning below 4 modules. The library takes the
+	margin in pixels, so the UI converts using the module size of the current
+	code.
 - Download as PNG, SVG, JPEG or WebP. Copy PNG to clipboard.
 - Print helper: enter a physical size and DPI, get the pixel size.
 - File name: editable, defaulting to today's `<host>-qr`.
