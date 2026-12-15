@@ -23,7 +23,7 @@ describe('isValidHttpUrl', () => {
 		expect(isValidHttpUrl('javascript:alert(1)')).toBe(false)
 	})
 
-	it('is case-sensitive about the scheme', () => {
+	it('currently rejects an upper-case scheme (known gap, see the remake proposal)', () => {
 		expect(isValidHttpUrl('HTTPS://example.com')).toBe(false)
 	})
 })
