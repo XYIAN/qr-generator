@@ -12,9 +12,10 @@ updates:
       # PrimeReact 11+ is commercially licensed and needs a licence key; stay on MIT 10.x
       - dependency-name: primereact
         update-types: ['version-update:semver-major']
-      # eslint-config-next 16 supports TypeScript < 6.1
+      # eslint-config-next 16.5 and typescript-eslint 8 support TypeScript < 6.1,
+      # so hold both 6.1 (a minor from ~6.0) and 7 until they widen the range
       - dependency-name: typescript
-        update-types: ['version-update:semver-major']
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
   - package-ecosystem: github-actions
     directory: /
     schedule:
