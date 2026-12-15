@@ -2,71 +2,92 @@
 
 [![CI](https://github.com/XYIAN/qr-generator/actions/workflows/ci.yml/badge.svg)](https://github.com/XYIAN/qr-generator/actions/workflows/ci.yml)
 
-## Purpose
+A QR code generator that runs entirely in the browser. Paste a URL, optionally
+put a logo in the middle, pick colours, and download a PNG. Nothing is uploaded:
+the app is a static export with no server, API routes or tracking.
 
-Xyian QR Studio is a client-side QR code generator built with Next.js.
-It supports URL-based QR creation, logo branding, color customization,
-preview, and PNG download. Everything runs in the browser.
+![Xyian QR Studio: settings on the left, live QR preview with a logo on the right](docs/screenshot.jpg)
 
-## Tech Stack
+## Features
 
-- Next.js App Router
+- Live preview that updates as you type.
+- URL check with a one-click `https://` prefix.
+- Logo in the centre of the code: pick a bundled sample mark or upload your own
+	image. An uploaded logo stays in the browser.
+- Foreground and background colours, with a warning when contrast is too low
+	to scan reliably.
+- Optional "match logo colour", which samples the logo and uses its dominant
+	colour for the code.
+- PNG download named after the destination host (for example `example-qr.png`).
+- Error correction is raised to level H when a logo is used.
+
+## Tech stack
+
+- Next.js 16 (App Router, static export) and React 19
 - TypeScript
-- PrimeReact
-- PrimeFlex
-- PrimeIcons
+- PrimeReact 10, PrimeFlex, PrimeIcons
 - SCSS
-- `qr-code-styling`
+- [`qr-code-styling`](https://github.com/kozakdenys/qr-code-styling)
+- Vitest for unit tests
 
-## Setup
+## Requirements
 
-Requires Node 24 or newer. The repo pins Node 26 in `.nvmrc` (`nvm use`), and CI
-and Netlify build on the same version.
+Node 24 or newer. The repo pins Node 26 in `.nvmrc` (`nvm use`), and CI and
+Netlify build on the same version.
 
-Install dependencies:
+## Getting started
 
 ```bash
 npm install
 ```
 
-Run in development:
-
 ```bash
 npm run dev
 ```
 
-Create a production/static build:
+Then open http://localhost:3000.
 
-```bash
-npm run build
+## Scripts
+
+| Script | What it does |
+|---|---|
+| `npm run dev` | Start the development server |
+| `npm run build` | Static production build into `out/` |
+| `npm run build:netlify` | Same build, named for Netlify |
+| `npm run start` | Not used by the static export; serve `out/` with any static file server instead |
+| `npm run lint` | ESLint |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Unit tests (Vitest), single run |
+| `npm run test:watch` | Unit tests in watch mode |
+
+## Project layout
+
+```
+src/app/                  Next.js entry (layout, page)
+src/components/qrStudio/  The studio UI: form, colour controls, logo selector, preview, download
+src/hooks/                QR rendering (qr-code-styling) and logo colour detection
+src/utils/                URL, colour and file helpers, with tests alongside
+src/constants/            Default settings and the bundled logo list
+public/logos/             Bundled sample marks
 ```
 
-Netlify build command (same output, explicit script):
+## Bundled logos
 
-```bash
-npm run build:netlify
-```
+The two files in `public/logos` (`diamond-mark.svg`, `ring-mark.svg`) are
+neutral sample marks. To bundle your own:
 
-## Add Logos to `public/logos`
+1. Place the file in `public/logos` (PNG or SVG).
+2. Add it to `src/constants/logoOptions.ts` with its public path, such as
+	`/logos/your-logo.png`.
 
-1. Place logo files in `public/logos` (PNG or SVG).
-2. Add each new logo path to `src/constants/logoOptions.ts`.
-3. Use public paths such as:
-	- `/logos/your-logo.png`
-	- `/logos/diamond-mark.svg`
+The list is a constant; the app does not read the folder at runtime. You can
+also upload a logo in the app without adding it to the repo.
 
-The app intentionally uses a constant list for logo choices and does not
-dynamically read the folder. The two bundled files (`diamond-mark.svg`,
-`ring-mark.svg`) are neutral sample marks; you can also upload a logo in the app
-without adding it to the repo.
+## Deployment
 
-## Netlify Deployment Notes
+The app is a static export (`output: 'export'` and `images.unoptimized: true`
+in `next.config.ts`), so `npm run build` writes a plain site to `out/` that any
+static host can serve.
 
-- This project is configured for static export via `next.config.ts`:
-	- `output: 'export'`
-	- `images.unoptimized: true`
-- Build output is generated in the `out` directory.
-- `netlify.toml` sets the build command (`npm run build:netlify`), the publish
-	directory (`out`) and `NODE_VERSION`, so a new Netlify site needs no manual
-	build settings.
-- No API routes or Netlify functions are required for this app.
+`netlify.toml` sets the build command, publish directory and Node version for
+Netlify. The project is not deployed anywhere at the moment.
