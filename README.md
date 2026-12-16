@@ -71,6 +71,12 @@ src/constants/            Default settings and the bundled logo list
 public/logos/             Bundled sample marks
 ```
 
+## Rebranding
+
+The product name, tagline, page description and accent colour all live in
+`src/constants/brand.ts`. Change them there to make the tool your own; nothing
+else in the app names a brand or a site.
+
 ## Bundled logos
 
 The two files in `public/logos` (`diamond-mark.svg`, `ring-mark.svg`) are

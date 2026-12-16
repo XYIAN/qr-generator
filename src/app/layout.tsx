@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import AppProviders from '@/components/providers/AppProviders'
+import { BRAND } from '@/constants/brand'
 import 'primeicons/primeicons.css'
 import 'primeflex/primeflex.css'
 import 'primereact/resources/themes/lara-dark-indigo/theme.css'
@@ -13,8 +14,8 @@ const inter = Inter({
 })
 
 export const metadata: Metadata = {
-	title: 'Xyian QR Studio',
-	description: 'Create polished branded QR codes for Xyian.',
+	title: BRAND.name,
+	description: BRAND.description,
 }
 
 interface RootLayoutProps {
@@ -23,7 +24,10 @@ interface RootLayoutProps {
 
 export default function RootLayout ({ children }: RootLayoutProps) {
 	return (
-		<html lang='en'>
+		<html
+			lang='en'
+			style={{ '--brand-primary': BRAND.accentColor } as React.CSSProperties}
+		>
 			<body className={inter.className}>
 				<AppProviders>{children}</AppProviders>
 			</body>

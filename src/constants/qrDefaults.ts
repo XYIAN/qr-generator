@@ -1,7 +1,7 @@
 import type { QRSettings } from '@/types/qrTypes'
 
 export const DEFAULT_QR_SETTINGS: QRSettings = {
-	url: 'https://xyian.com',
+	url: 'https://example.com',
 	width: 320,
 	height: 320,
 	margin: 12,

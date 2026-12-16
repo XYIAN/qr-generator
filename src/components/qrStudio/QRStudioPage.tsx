@@ -5,6 +5,7 @@ import { Card } from 'primereact/card'
 import { Divider } from 'primereact/divider'
 import { Panel } from 'primereact/panel'
 import AppShell from '@/components/appShell/AppShell'
+import { BRAND } from '@/constants/brand'
 import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
 import { useLogoColor } from '@/hooks/useLogoColor'
 import { useQRCodeStyling } from '@/hooks/useQRCodeStyling'
@@ -131,13 +132,7 @@ export default function QRStudioPage () {
 	}
 
 	return (
-		<AppShell
-			title='Xyian QR Studio'
-			subtitle='Liquid-glass dark workspace for branded Xyian QR assets.'
-		>
-			<Card className='studio-page__intro'>
-				<p>Generate clean, scannable QR assets for xyian.com workflows.</p>
-			</Card>
+		<AppShell title={BRAND.name} subtitle={BRAND.tagline}>
 			<div className='studio-page__grid'>
 				<Card className='studio-page__settings'>
 					<Panel header='Settings'>
