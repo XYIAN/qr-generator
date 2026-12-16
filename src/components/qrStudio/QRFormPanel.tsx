@@ -3,32 +3,39 @@ import { Button } from 'primereact/button'
 import { InputText } from 'primereact/inputtext'
 import { Panel } from 'primereact/panel'
 import { addHttpsPrefix, isValidHttpUrl } from '@/utils/urlUtils'
-import type { QRSettings } from '@/types/qrTypes'
+import type {
+	ContentSettings,
+	QRSettings,
+	StyleSettings,
+} from '@/types/qrTypes'
 import LogoSelector from './LogoSelector'
 import ColorControls from './ColorControls'
 
 interface QRFormPanelProps {
 	settings: QRSettings
 	detectedLogoColor: string | null
-	onChange: (nextValue: Partial<QRSettings>) => void
+	onContentChange: (nextValue: Partial<ContentSettings>) => void
+	onStyleChange: (nextValue: Partial<StyleSettings>) => void
 	onReset: () => void
 }
 
 export default function QRFormPanel ({
 	settings,
 	detectedLogoColor,
-	onChange,
+	onContentChange,
+	onStyleChange,
 	onReset,
 }: QRFormPanelProps) {
-	const isUrlValid = isValidHttpUrl(settings.url)
+	const { url } = settings.content
+	const isUrlValid = isValidHttpUrl(url)
 	const showUrlError = !isUrlValid
-	const urlErrorText = !settings.url.trim()
+	const urlErrorText = !url.trim()
 		? 'URL is required.'
 		: 'URL must start with http:// or https://'
 
 	const handleAddHttps = () => {
-		const nextUrl = addHttpsPrefix(settings.url)
-		onChange({ url: nextUrl })
+		const nextUrl = addHttpsPrefix(url)
+		onContentChange({ url: nextUrl })
 	}
 
 	return (
@@ -45,8 +52,8 @@ export default function QRFormPanel ({
 				<div className='qr-panel__row qr-panel__row--inline'>
 					<InputText
 						id='url-input'
-						value={settings.url}
-						onChange={(event) => onChange({ url: event.target.value })}
+						value={url}
+						onChange={(event) => onContentChange({ url: event.target.value })}
 						placeholder='https://example.com'
 						className='w-full'
 					/>
@@ -56,7 +63,7 @@ export default function QRFormPanel ({
 						severity='secondary'
 						outlined
 						onClick={handleAddHttps}
-						disabled={!settings.url.trim() || isUrlValid}
+						disabled={!url.trim() || isUrlValid}
 					/>
 				</div>
 				{showUrlError && (
@@ -65,13 +72,13 @@ export default function QRFormPanel ({
 			</Panel>
 			<Panel header='Branding' className='qr-panel__section'>
 				<p className='qr-panel__hint'>Choose whether to brand the QR code</p>
-				<LogoSelector settings={settings} onChange={onChange} />
+				<LogoSelector style={settings.style} onChange={onStyleChange} />
 			</Panel>
 			<Panel header='Color Controls' className='qr-panel__section'>
 				<ColorControls
-					settings={settings}
+					style={settings.style}
 					detectedLogoColor={detectedLogoColor}
-					onChange={onChange}
+					onChange={onStyleChange}
 					onReset={onReset}
 				/>
 			</Panel>

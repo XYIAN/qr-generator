@@ -3,12 +3,12 @@ import { ColorPicker, type ColorPickerChangeEvent } from 'primereact/colorpicker
 import { InputSwitch, type InputSwitchChangeEvent } from 'primereact/inputswitch'
 import { Message } from 'primereact/message'
 import { getContrastRatio, hasLowContrast } from '@/utils/colorUtils'
-import type { QRSettings } from '@/types/qrTypes'
+import type { StyleSettings } from '@/types/qrTypes'
 
 interface ColorControlsProps {
-	settings: QRSettings
+	style: StyleSettings
 	detectedLogoColor: string | null
-	onChange: (nextValue: Partial<QRSettings>) => void
+	onChange: (nextValue: Partial<StyleSettings>) => void
 	onReset: () => void
 }
 
@@ -23,18 +23,18 @@ function getHexValueFromPickerEvent (
 }
 
 export default function ColorControls ({
-	settings,
+	style,
 	detectedLogoColor,
 	onChange,
 	onReset,
 }: ColorControlsProps) {
 	const showScannabilityWarning = hasLowContrast(
-		settings.foregroundColor,
-		settings.backgroundColor,
+		style.foregroundColor,
+		style.backgroundColor,
 	)
 	const contrastRatio = getContrastRatio(
-		settings.foregroundColor,
-		settings.backgroundColor,
+		style.foregroundColor,
+		style.backgroundColor,
 	)
 
 	const handleForegroundChange = (event: ColorPickerChangeEvent) => {
@@ -68,11 +68,11 @@ export default function ColorControls ({
 				</label>
 				<InputSwitch
 					inputId='auto-logo-color'
-					checked={settings.autoMatchLogoColor}
+					checked={style.autoMatchLogoColor}
 					onChange={handleAutoMatchChange}
 				/>
 			</div>
-			{settings.autoMatchLogoColor && detectedLogoColor && (
+			{style.autoMatchLogoColor && detectedLogoColor && (
 				<div className='qr-panel__row'>
 					<p className='qr-panel__file-name'>Detected logo color</p>
 					<div
@@ -95,7 +95,7 @@ export default function ColorControls ({
 					</label>
 					<ColorPicker
 						id='fg-color'
-						value={settings.foregroundColor.replace('#', '')}
+						value={style.foregroundColor.replace('#', '')}
 						onChange={handleForegroundChange}
 						format='hex'
 						aria-label='Foreground color'
@@ -107,7 +107,7 @@ export default function ColorControls ({
 					</label>
 					<ColorPicker
 						id='bg-color'
-						value={settings.backgroundColor.replace('#', '')}
+						value={style.backgroundColor.replace('#', '')}
 						onChange={handleBackgroundChange}
 						format='hex'
 						aria-label='Background color'

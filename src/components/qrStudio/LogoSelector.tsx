@@ -8,16 +8,16 @@ import {
 	type SelectButtonChangeEvent,
 } from 'primereact/selectbutton'
 import { logoOptions } from '@/constants/logoOptions'
-import type { QRSettings } from '@/types/qrTypes'
+import type { StyleSettings } from '@/types/qrTypes'
 import { getObjectUrlForFile } from '@/utils/fileUtils'
 
 interface LogoSelectorProps {
-	settings: QRSettings
-	onChange: (nextValue: Partial<QRSettings>) => void
+	style: StyleSettings
+	onChange: (nextValue: Partial<StyleSettings>) => void
 }
 
 export default function LogoSelector ({
-	settings,
+	style,
 	onChange,
 }: LogoSelectorProps) {
 	const [logoSource, setLogoSource] = React.useState<'existing' | 'upload'>(
@@ -36,7 +36,7 @@ export default function LogoSelector ({
 		const shouldUseLogo = event.value === true
 		onChange({
 			useLogo: shouldUseLogo,
-			logoSrc: shouldUseLogo ? settings.logoSrc : null,
+			logoSrc: shouldUseLogo ? style.logoSrc : null,
 		})
 
 		if (!shouldUseLogo) {
@@ -105,13 +105,13 @@ export default function LogoSelector ({
 		<>
 			<label className='qr-panel__field-label'>Logo Mode</label>
 			<SelectButton
-				value={settings.useLogo}
+				value={style.useLogo}
 				onChange={handleLogoModeChange}
 				options={logoModeOptions}
 				optionLabel='label'
 				className='w-full'
 			/>
-			{settings.useLogo && (
+			{style.useLogo && (
 				<>
 					<label className='qr-panel__field-label'>Logo Source</label>
 					<SelectButton
@@ -130,11 +130,11 @@ export default function LogoSelector ({
 						<Dropdown
 							id='logo-dropdown'
 							options={logoOptions}
-							value={settings.logoSrc}
+							value={style.logoSrc}
 							onChange={handleLogoDropdownChange}
 							placeholder='Choose a bundled logo'
 							className='w-full'
-							disabled={!settings.useLogo}
+							disabled={!style.useLogo}
 						/>
 					) : (
 						<div className='qr-panel__row'>
@@ -153,10 +153,10 @@ export default function LogoSelector ({
 							)}
 						</div>
 					)}
-					{settings.logoSrc && (
+					{style.logoSrc && (
 						<div className='qr-panel__logo-preview'>
 							<Image
-								src={settings.logoSrc}
+								src={style.logoSrc}
 								alt='Selected logo preview'
 								width={64}
 								height={64}
@@ -170,7 +170,7 @@ export default function LogoSelector ({
 							severity='secondary'
 							outlined
 							onClick={handleClearLogo}
-							disabled={!settings.logoSrc}
+							disabled={!style.logoSrc}
 						/>
 					</div>
 				</>
