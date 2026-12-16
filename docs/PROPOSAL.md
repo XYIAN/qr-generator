@@ -1,7 +1,8 @@
 # Proposal: remake QR Studio as a general-purpose tool
 
-Status: proposal, nothing here is built. Written 2026-12-15 for Kyle to accept,
-cut down or reject.
+Status: built as a stack of nine pull requests, #31 to #39 (issues #22 to
+#30), one per step of "Suggested order" below, taking the suggested default for
+each open decision. Deploying is still open. Written 2026-12-15.
 
 ## Goal
 
