@@ -4,6 +4,7 @@ import { Dropdown } from 'primereact/dropdown'
 import { InputNumber } from 'primereact/inputnumber'
 import { InputText } from 'primereact/inputtext'
 import { Message } from 'primereact/message'
+import { ProgressBar } from 'primereact/progressbar'
 import { SelectButton } from 'primereact/selectbutton'
 import type { FileExtension } from 'qr-code-styling'
 import {
@@ -18,6 +19,7 @@ import {
 	MAX_EXPORT_SIZE,
 	MIN_EXPORT_SIZE,
 	buildFileName,
+	buildZipName,
 	clampExportSize,
 	printSizeToPixels,
 	type PrintUnit,
@@ -32,6 +34,11 @@ interface ExportControlsProps {
 	onChange: (nextValue: Partial<OutputSettings>) => void
 	onDownload: () => void
 	onCopy: () => void
+	/** Set in batch mode: how many codes the ZIP will hold. */
+	batchCount?: number | null
+	/** Batch progress from 0 to 1 while a ZIP is being built. */
+	progress?: number | null
+	onCancel?: () => void
 }
 
 const sizeOptions = EXPORT_SIZE_PRESETS.map((size) => ({
@@ -57,13 +64,19 @@ export default function ExportControls ({
 	onChange,
 	onDownload,
 	onCopy,
+	batchCount = null,
+	progress = null,
+	onCancel,
 }: ExportControlsProps) {
+	const isBatch = batchCount !== null
 	const [isPrintOpen, setIsPrintOpen] = React.useState(false)
 	const [printValue, setPrintValue] = React.useState<number | null>(50)
 	const [printUnit, setPrintUnit] = React.useState<PrintUnit>('mm')
 	const [printDpi, setPrintDpi] = React.useState<number | null>(300)
 	const printPixels = printSizeToPixels(printValue ?? 0, printUnit, printDpi ?? 0)
-	const fileName = buildFileName(output.fileName, defaultFileBase, output.format)
+	const fileName = isBatch
+		? buildZipName(output.fileName)
+		: buildFileName(output.fileName, defaultFileBase, output.format)
 	const formatLabel = FORMAT_LABELS[output.format]
 
 	return (
@@ -139,28 +152,44 @@ export default function ExportControls ({
 			</div>
 			<div>
 				<label className='qr-panel__field-label' htmlFor='file-name'>
-					File name
+					{isBatch ? 'ZIP file name' : 'File name'}
 				</label>
 				<InputText
 					id='file-name'
 					value={output.fileName}
-					placeholder={defaultFileBase}
+					placeholder={isBatch ? 'qr-codes' : defaultFileBase}
 					onChange={(event) => onChange({ fileName: event.target.value })}
 					className='w-full'
 				/>
-				<p className='qr-panel__hint'>Saves as {fileName}</p>
+				<p className='qr-panel__hint'>
+					Saves as {fileName}
+					{isBatch && `, with one ${formatLabel} per row`}
+				</p>
 			</div>
 			<div className='qr-panel__actions'>
 				<Button
 					type='button'
-					label={`Download ${formatLabel}`}
+					label={
+						isBatch
+							? `Download ZIP (${batchCount} ${batchCount === 1 ? 'code' : 'codes'})`
+							: `Download ${formatLabel}`
+					}
 					icon='pi pi-download'
 					onClick={onDownload}
 					disabled={isDisabled || isBusy}
 					loading={isBusy}
 					className='download-controls__button'
 				/>
-				{canCopy && (
+				{isBusy && isBatch && onCancel && (
+					<Button
+						type='button'
+						label='Cancel'
+						severity='secondary'
+						outlined
+						onClick={onCancel}
+					/>
+				)}
+				{canCopy && !isBatch && (
 					<Button
 						type='button'
 						label='Copy PNG'
@@ -181,6 +210,13 @@ export default function ExportControls ({
 					onClick={() => setIsPrintOpen((open) => !open)}
 				/>
 			</div>
+			{progress !== null && (
+				<ProgressBar
+					value={Math.round(progress * 100)}
+					className='download-controls__progress'
+					aria-label='ZIP progress'
+				/>
+			)}
 			{isPrintOpen && (
 				<div className='download-controls__print'>
 					<p className='qr-panel__hint'>
@@ -244,7 +280,11 @@ export default function ExportControls ({
 			{isDisabled && (
 				<Message
 					severity='warn'
-					text='Enter valid content to enable download.'
+					text={
+						isBatch
+							? 'Add at least one valid row to enable download.'
+							: 'Enter valid content to enable download.'
+					}
 					className='download-controls__warning'
 				/>
 			)}

@@ -17,6 +17,7 @@
     "test:watch": "vitest"
   },
   "dependencies": {
+    "fflate": "^0.8.4",
     "next": "16.5.1",
     "primeflex": "^4.0.0",
     "primeicons": "^7.0.0",
