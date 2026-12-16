@@ -179,9 +179,9 @@ export default function LogoSelector ({ style, onChange }: LogoSelectorProps) {
 						/>
 					</div>
 					<div>
-						<label className='qr-panel__field-label' id='logo-size-label'>
+						<span className='qr-panel__field-label' id='logo-size-label'>
 							Logo size: {Math.round(style.logoSize * 100)}% of the code
-						</label>
+						</span>
 						<Slider
 							value={Math.round(style.logoSize * 100)}
 							min={MIN_LOGO_SIZE * 100}
@@ -195,9 +195,9 @@ export default function LogoSelector ({ style, onChange }: LogoSelectorProps) {
 						/>
 					</div>
 					<div>
-						<label className='qr-panel__field-label' id='logo-padding-label'>
+						<span className='qr-panel__field-label' id='logo-padding-label'>
 							Padding: {style.logoPadding}
-						</label>
+						</span>
 						<Slider
 							value={style.logoPadding}
 							min={0}

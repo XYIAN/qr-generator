@@ -192,9 +192,9 @@ export default function StyleControls ({
 			/>
 			{style.useGradient && (
 				<div>
-					<label className='qr-panel__field-label' id='gradient-angle-label'>
+					<span className='qr-panel__field-label' id='gradient-angle-label'>
 						Gradient angle: {style.gradientRotation}°
-					</label>
+					</span>
 					<Slider
 						value={style.gradientRotation}
 						min={0}
