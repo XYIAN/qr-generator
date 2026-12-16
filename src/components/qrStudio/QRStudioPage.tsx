@@ -18,10 +18,18 @@ import {
 } from '@/qr/buildQrOptions'
 import { renderQr } from '@/qr/renderQr'
 import {
+	applyPreset,
+	createPresetStore,
+	isBundledLogo,
+	type SavedPreset,
+} from '@/state/presetStore'
+import { buildShareUrl, decodeShareHash } from '@/state/shareLink'
+import {
 	createInitialState,
 	getEncodedData,
 	studioReducer,
 } from '@/state/studioReducer'
+import { logoToDataUrl } from '@/utils/logoUtils'
 import type {
 	ContentSettings,
 	OutputSettings,
@@ -41,6 +49,7 @@ import {
 } from '@/utils/fileUtils'
 import ExportControls from './ExportControls'
 import type { BatchInput } from './BatchPanel'
+import PresetsPanel from './PresetsPanel'
 import QRFormPanel, { type StudioMode } from './QRFormPanel'
 import QRPreviewPanel from './QRPreviewPanel'
 
@@ -65,6 +74,46 @@ export default function QRStudioPage () {
 	})
 	const [progress, setProgress] = React.useState<number | null>(null)
 	const abortRef = React.useRef<AbortController | null>(null)
+	const [presets, setPresets] = React.useState<SavedPreset[]>([])
+	const [isStorageAvailable, setIsStorageAvailable] = React.useState(true)
+	const presetStore = React.useMemo(
+		() => {
+			try {
+				return typeof window === 'undefined'
+					? null
+					: createPresetStore(window.localStorage)
+			} catch {
+				return null
+			}
+		},
+		[],
+	)
+
+	// Load saved presets and apply a shared style link, once, after hydration.
+	React.useEffect(() => {
+		const shared = decodeShareHash(window.location.hash)
+		let saved: SavedPreset[] = []
+		let canStore = presetStore !== null
+		try {
+			saved = presetStore?.list() ?? []
+		} catch {
+			canStore = false
+		}
+
+		queueMicrotask(() => {
+			setPresets(saved)
+			setIsStorageAvailable(canStore)
+			if (shared) {
+				dispatch({ type: 'applyShared', payload: shared })
+				toastRef.current?.show({
+					severity: 'info',
+					summary: 'Shared style applied',
+					detail: 'Type your own content; the link did not include any.',
+				})
+				window.history.replaceState(null, '', window.location.pathname)
+			}
+		})
+	}, [presetStore])
 	const errorCorrectionLevel = getErrorCorrectionLevel(settings)
 	const batchResult = React.useMemo(
 		() =>
@@ -141,6 +190,44 @@ export default function QRStudioPage () {
 
 	const handleReset = () => {
 		dispatch({ type: 'resetStyle' })
+	}
+
+	const handleSavePreset = async (name: string, includeLogo: boolean) => {
+		if (!presetStore) {
+			return
+		}
+
+		const logoSrc = settings.style.logoSrc
+		const logoDataUrl =
+			includeLogo && logoSrc && !isBundledLogo(logoSrc)
+				? await logoToDataUrl(logoSrc)
+				: null
+		setPresets(presetStore.save(name, settings, logoDataUrl))
+		toastRef.current?.show({ severity: 'success', summary: 'Preset saved', detail: name.trim() })
+	}
+
+	const handleDeletePreset = (name: string) => {
+		if (presetStore) {
+			setPresets(presetStore.remove(name))
+		}
+	}
+
+	const handleApplyPreset = (preset: SavedPreset) => {
+		dispatch({ type: 'replaceSettings', payload: applyPreset(settings, preset) })
+	}
+
+	const handleCopyLink = async () => {
+		const url = buildShareUrl(window.location, settings)
+		try {
+			await navigator.clipboard.writeText(url)
+			toastRef.current?.show({
+				severity: 'success',
+				summary: 'Link copied',
+				detail: 'It carries the style only, not the content.',
+			})
+		} catch (error) {
+			showError('Could not copy the link', error)
+		}
 	}
 
 	const handleOutputChange = (payload: Partial<OutputSettings>) => {
@@ -249,6 +336,17 @@ export default function QRStudioPage () {
 							batchResult={batchResult}
 							onBatchChange={(next) =>
 								setBatchInput((current) => ({ ...current, ...next }))}
+						/>
+					</Panel>
+					<Panel header='Saved styles' className='qr-panel__section studio-page__presets' toggleable>
+						<PresetsPanel
+							settings={settings}
+							presets={presets}
+							isStorageAvailable={isStorageAvailable}
+							onSave={handleSavePreset}
+							onApply={handleApplyPreset}
+							onDelete={handleDeletePreset}
+							onCopyLink={() => void handleCopyLink()}
 						/>
 					</Panel>
 				</Card>

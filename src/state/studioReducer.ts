@@ -23,6 +23,8 @@ export type StudioAction =
 	/** Back to plain black on white; the logo stays. */
 	| { type: 'resetStyle' }
 	| { type: 'replaceSettings', payload: QRSettings }
+	/** A shared link's style and output; the content stays as it is. */
+	| { type: 'applyShared', payload: Pick<QRSettings, 'style' | 'output'> }
 
 /**
  * The string to encode, or null when the form is incomplete or the result
@@ -92,6 +94,12 @@ export function studioReducer (
 			})
 		case 'replaceSettings':
 			return withSettings(state, action.payload)
+		case 'applyShared':
+			return withSettings(state, {
+				...settings,
+				style: action.payload.style,
+				output: action.payload.output,
+			})
 		default:
 			return state
 	}
