@@ -14,8 +14,14 @@ export interface ContentSettings {
 export interface StyleSettings {
 	foregroundColor: string
 	backgroundColor: string
-	useLogo: boolean
+	/** Image drawn in the middle of the code; null for no logo. */
 	logoSrc: string | null
+	/** Logo size as a fraction of the code (0.1 to 0.4). */
+	logoSize: number
+	/** Blank space around the logo, in pixels at a 320 px code. */
+	logoPadding: number
+	/** Remove the dots behind the logo instead of drawing over them. */
+	hideDotsBehindLogo: boolean
 	autoMatchLogoColor: boolean
 }
 

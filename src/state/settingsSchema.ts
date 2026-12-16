@@ -1,6 +1,7 @@
 import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
 import { MAX_QUIET_ZONE } from '@/qr/quietZone'
 import { MAX_EXPORT_SIZE, MIN_EXPORT_SIZE } from '@/utils/exportUtils'
+import { MAX_LOGO_PADDING, clampLogoSize } from '@/utils/logoUtils'
 import {
 	SETTINGS_SCHEMA_VERSION,
 	type ContentSettings,
@@ -60,12 +61,26 @@ function readContent (raw: UnknownRecord): ContentSettings {
 
 function readStyle (raw: UnknownRecord): StyleSettings {
 	const defaults = DEFAULT_QR_SETTINGS.style
-	const logoSrc = typeof raw.logoSrc === 'string' ? raw.logoSrc : null
+	// Version 0 had a separate useLogo switch; a logo that was switched off is
+	// treated as no logo.
+	const isLogoOff = raw.useLogo === false
+	const logoSrc =
+		typeof raw.logoSrc === 'string' && raw.logoSrc && !isLogoOff
+			? raw.logoSrc
+			: null
 	return {
 		foregroundColor: pickColor(raw.foregroundColor, defaults.foregroundColor),
 		backgroundColor: pickColor(raw.backgroundColor, defaults.backgroundColor),
-		useLogo: pickBoolean(raw.useLogo, defaults.useLogo) && logoSrc !== null,
 		logoSrc,
+		logoSize:
+			typeof raw.logoSize === 'number'
+				? clampLogoSize(raw.logoSize)
+				: defaults.logoSize,
+		logoPadding: pickNumber(raw.logoPadding, defaults.logoPadding, 0, MAX_LOGO_PADDING),
+		hideDotsBehindLogo: pickBoolean(
+			raw.hideDotsBehindLogo,
+			defaults.hideDotsBehindLogo,
+		),
 		autoMatchLogoColor: pickBoolean(
 			raw.autoMatchLogoColor,
 			defaults.autoMatchLogoColor,

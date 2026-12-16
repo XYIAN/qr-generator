@@ -80,7 +80,7 @@ export default function QRStudioPage () {
 
 	const { detectedColor } = useLogoColor({
 		isEnabled: style.autoMatchLogoColor,
-		useLogo: style.useLogo,
+		useLogo: style.logoSrc !== null,
 		logoSrc: style.logoSrc,
 	})
 	const foregroundColor =

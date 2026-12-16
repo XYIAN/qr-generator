@@ -2,6 +2,10 @@ import type { ErrorCorrectionLevel, Options } from 'qr-code-styling'
 import type { QRSettings } from '@/types/qrTypes'
 import { getModuleCount, toQrByteString } from './qrMatrix'
 import { quietZoneToPixels } from './quietZone'
+import { clampLogoSize } from '@/utils/logoUtils'
+
+/** logoPadding is stored in pixels at this code size and scaled from there. */
+const LOGO_PADDING_REFERENCE = 320
 
 export interface BuildQrOptionsInput {
 	settings: QRSettings
@@ -14,7 +18,7 @@ export interface BuildQrOptionsInput {
 }
 
 export function hasLogo (settings: QRSettings): boolean {
-	return settings.style.useLogo && Boolean(settings.style.logoSrc)
+	return Boolean(settings.style.logoSrc)
 }
 
 export function getErrorCorrectionLevel (
@@ -52,7 +56,9 @@ export function buildQrOptions ({
 		},
 		imageOptions: {
 			crossOrigin: 'anonymous',
-			margin: Math.round(size / 50),
+			imageSize: clampLogoSize(style.logoSize),
+			margin: Math.round((style.logoPadding * size) / LOGO_PADDING_REFERENCE),
+			hideBackgroundDots: style.hideDotsBehindLogo,
 		},
 		qrOptions: {
 			errorCorrectionLevel,
