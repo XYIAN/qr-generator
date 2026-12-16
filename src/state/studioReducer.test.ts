@@ -127,4 +127,21 @@ describe('studioReducer', () => {
 		expect(next.settings).toBe(replacement)
 		expect(next.previewData).toBe('https://example.net')
 	})
+
+	it('applies a shared style without touching the content', () => {
+		const typed = studioReducer(initial, {
+			type: 'updateContent',
+			payload: { url: 'https://example.org/mine' },
+		})
+		const next = studioReducer(typed, {
+			type: 'applyShared',
+			payload: {
+				style: { ...DEFAULT_QR_SETTINGS.style, dotType: 'dots' },
+				output: { ...DEFAULT_QR_SETTINGS.output, size: 256 },
+			},
+		})
+		expect(next.settings.content.url).toBe('https://example.org/mine')
+		expect(next.settings.style.dotType).toBe('dots')
+		expect(next.settings.output.size).toBe(256)
+	})
 })

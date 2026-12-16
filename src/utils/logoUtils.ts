@@ -130,3 +130,29 @@ export async function prepareLogo (file: File): Promise<string> {
 
 	return URL.createObjectURL(blob ?? file)
 }
+
+/** Redraws a logo as a small PNG data URL so it can be kept in a preset. */
+export async function logoToDataUrl (src: string, maxEdge = 256): Promise<string> {
+	const image = await new Promise<HTMLImageElement>((resolve, reject) => {
+		const element = new Image()
+		element.crossOrigin = 'anonymous'
+		element.onload = () => resolve(element)
+		element.onerror = () => reject(new Error('The logo could not be read.'))
+		element.src = src
+	})
+	const target = getDownscaledDimensions(
+		image.naturalWidth || maxEdge,
+		image.naturalHeight || maxEdge,
+		maxEdge,
+	)
+	const canvas = document.createElement('canvas')
+	canvas.width = target.width
+	canvas.height = target.height
+	const context = canvas.getContext('2d')
+	if (!context) {
+		throw new Error('The logo could not be read.')
+	}
+
+	context.drawImage(image, 0, 0, target.width, target.height)
+	return canvas.toDataURL('image/png')
+}
