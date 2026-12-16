@@ -9,7 +9,6 @@ const withLogo: QRSettings = {
 	...DEFAULT_QR_SETTINGS,
 	style: {
 		...DEFAULT_QR_SETTINGS.style,
-		useLogo: true,
 		logoSrc: '/logos/ring-mark.svg',
 	},
 }
@@ -41,13 +40,33 @@ describe('buildQrOptions', () => {
 		expect(options.image).toBe('/logos/ring-mark.svg')
 	})
 
-	it('ignores a logo source while the logo is switched off', () => {
+	it('passes logo size, padding and dot clearing to the library', () => {
 		const options = buildQrOptions({
-			settings: { ...withLogo, style: { ...withLogo.style, useLogo: false } },
+			settings: {
+				...withLogo,
+				style: {
+					...withLogo.style,
+					logoSize: 0.25,
+					logoPadding: 10,
+					hideDotsBehindLogo: false,
+				},
+			},
+			data: 'x',
+			size: 640,
+		})
+		expect(options.imageOptions).toMatchObject({
+			imageSize: 0.25,
+			margin: 20,
+			hideBackgroundDots: false,
+		})
+	})
+
+	it('clamps a logo size that would stop the code scanning', () => {
+		const options = buildQrOptions({
+			settings: { ...withLogo, style: { ...withLogo.style, logoSize: 0.9 } },
 			data: 'x',
 		})
-		expect(options.image).toBeUndefined()
-		expect(options.qrOptions?.errorCorrectionLevel).toBe('Q')
+		expect(options.imageOptions?.imageSize).toBe(0.4)
 	})
 
 	it('keeps the quiet zone the same number of modules at any size', () => {
@@ -56,7 +75,7 @@ describe('buildQrOptions', () => {
 		expect(large.width).toBe(640)
 		expect(Math.abs((large.margin as number) - 2 * (small.margin as number)))
 			.toBeLessThanOrEqual(1)
-		expect(large.imageOptions?.margin).toBe(13)
+		expect(large.imageOptions?.margin).toBe(12)
 	})
 
 	it('encodes non-ASCII text as UTF-8 bytes', () => {

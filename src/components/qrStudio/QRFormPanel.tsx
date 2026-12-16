@@ -70,8 +70,8 @@ export default function QRFormPanel ({
 					<Message className='qr-panel__message' severity='warn' text={urlErrorText} />
 				)}
 			</Panel>
-			<Panel header='Branding' className='qr-panel__section'>
-				<p className='qr-panel__hint'>Choose whether to brand the QR code</p>
+			<Panel header='Logo' className='qr-panel__section'>
+				<p className='qr-panel__hint'>Optional. Put any logo in the middle of the code.</p>
 				<LogoSelector style={settings.style} onChange={onStyleChange} />
 			</Panel>
 			<Panel header='Color Controls' className='qr-panel__section'>

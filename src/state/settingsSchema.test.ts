@@ -42,9 +42,9 @@ describe('migrateSettings', () => {
 			schemaVersion: SETTINGS_SCHEMA_VERSION,
 			content: { url: 'https://example.net' },
 			style: {
+				...DEFAULT_QR_SETTINGS.style,
 				foregroundColor: '#1e1b4b',
 				backgroundColor: '#f8fafc',
-				useLogo: true,
 				logoSrc: '/logos/ring-mark.svg',
 				autoMatchLogoColor: true,
 			},
@@ -76,9 +76,18 @@ describe('migrateSettings', () => {
 		expect(migrateSettings({ output: { quietZone: 25 } }).output.quietZone).toBe(10)
 	})
 
-	it('turns the logo off when there is no logo source', () => {
+	it('drops a logo that version 0 had switched off', () => {
 		expect(
-			migrateSettings({ style: { useLogo: true, logoSrc: null } }).style.useLogo,
-		).toBe(false)
+			migrateSettings({ url: 'https://example.com', useLogo: false, logoSrc: '/a.svg' })
+				.style.logoSrc,
+		).toBeNull()
+	})
+
+	it('clamps logo size and padding', () => {
+		const { style } = migrateSettings({
+			style: { logoSrc: '/a.svg', logoSize: 2, logoPadding: 99 },
+		})
+		expect(style.logoSize).toBe(0.4)
+		expect(style.logoPadding).toBe(20)
 	})
 })

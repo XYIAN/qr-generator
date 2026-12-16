@@ -232,3 +232,52 @@
 		width: 100%;
 	}
 }
+
+.logo-dropzone {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 1.1rem;
+	text-align: center;
+	border: 1px dashed rgba(146, 174, 238, 0.45);
+	border-radius: 0.6rem;
+	background: rgba(9, 17, 33, 0.55);
+	cursor: pointer;
+	transition: border-color 0.15s, background 0.15s;
+
+	&:hover,
+	&:focus-visible,
+	&--active {
+		border-color: var(--brand-primary);
+		background: rgba(124, 92, 255, 0.12);
+		outline: none;
+	}
+}
+
+.logo-dropzone__icon {
+	font-size: 1.5rem;
+	color: var(--brand-primary);
+}
+
+.logo-dropzone__title {
+	font-weight: 600;
+	color: #e2ebf8;
+}
+
+.logo-dropzone__input {
+	display: none;
+}
+
+.qr-panel__examples {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.25rem;
+}
+
+.qr-panel__row--checkbox {
+	flex-direction: row;
+	align-items: center;
+	gap: 0.5rem;
+}

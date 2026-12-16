@@ -8,8 +8,10 @@ export const DEFAULT_QR_SETTINGS: QRSettings = {
 	style: {
 		foregroundColor: '#000000',
 		backgroundColor: '#ffffff',
-		useLogo: false,
 		logoSrc: null,
+		logoSize: 0.3,
+		logoPadding: 6,
+		hideDotsBehindLogo: true,
 		autoMatchLogoColor: false,
 	},
 	output: {
