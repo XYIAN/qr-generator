@@ -10,9 +10,36 @@ export interface LogoOption {
 	value: string
 }
 
-/** What the code encodes. */
+import type { ContactFields } from '@/utils/encoders/contact'
+import type { EmailFields } from '@/utils/encoders/email'
+import type { SmsFields } from '@/utils/encoders/phone'
+import type { WifiFields } from '@/utils/encoders/wifi'
+
+export const CONTENT_TYPES = [
+	'url',
+	'text',
+	'wifi',
+	'email',
+	'phone',
+	'sms',
+	'contact',
+] as const
+
+export type ContentType = (typeof CONTENT_TYPES)[number]
+
+/**
+ * What the code encodes. Every type keeps its own fields, so switching type
+ * and back does not lose what was typed.
+ */
 export interface ContentSettings {
+	type: ContentType
 	url: string
+	text: string
+	wifi: WifiFields
+	email: EmailFields
+	phone: string
+	sms: SmsFields
+	contact: ContactFields
 }
 
 /** How the code looks. */

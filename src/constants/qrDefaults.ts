@@ -3,7 +3,22 @@ import { SETTINGS_SCHEMA_VERSION, type QRSettings } from '@/types/qrTypes'
 export const DEFAULT_QR_SETTINGS: QRSettings = {
 	schemaVersion: SETTINGS_SCHEMA_VERSION,
 	content: {
+		type: 'url',
 		url: 'https://example.com',
+		text: '',
+		wifi: { ssid: '', password: '', security: 'WPA', hidden: false },
+		email: { to: '', subject: '', body: '' },
+		phone: '',
+		sms: { number: '', message: '' },
+		contact: {
+			firstName: '',
+			lastName: '',
+			organization: '',
+			title: '',
+			phone: '',
+			email: '',
+			website: '',
+		},
 	},
 	style: {
 		foregroundColor: '#000000',

@@ -1,3 +1,5 @@
+import type { ContentSettings } from '@/types/qrTypes'
+
 export function getObjectUrlForFile (file: File): string {
 	return URL.createObjectURL(file)
 }
@@ -35,4 +37,13 @@ export function downloadBlob (blob: Blob, fileName: string): void {
 	link.click()
 	link.remove()
 	setTimeout(() => URL.revokeObjectURL(objectUrl), 0)
+}
+
+/** File name (without extension) to suggest for the current content. */
+export function getDefaultFileBase (content: ContentSettings): string {
+	if (content.type === 'url') {
+		return getDownloadFileName(content.url).replace(/\.png$/, '')
+	}
+
+	return `${content.type}-qr`
 }

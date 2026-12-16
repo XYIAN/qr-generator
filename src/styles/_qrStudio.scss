@@ -298,3 +298,17 @@
 	background-size: 16px 16px;
 	background-position: 0 0, 0 8px, 8px -8px, -8px 0;
 }
+
+.qr-panel__option {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+
+.qr-panel__capacity--dense {
+	color: #fbbf24;
+}
+
+.qr-panel__capacity--too-long {
+	color: #f87171;
+}
