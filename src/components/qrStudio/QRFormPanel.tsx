@@ -9,7 +9,7 @@ import type {
 	StyleSettings,
 } from '@/types/qrTypes'
 import LogoSelector from './LogoSelector'
-import ColorControls from './ColorControls'
+import StyleControls from './StyleControls'
 
 interface QRFormPanelProps {
 	settings: QRSettings
@@ -42,7 +42,7 @@ export default function QRFormPanel ({
 		<div className='qr-panel'>
 			<div className='qr-panel__header'>
 				<h2>QR Settings</h2>
-				<p>Paste a URL, brand it if needed, and tune colors.</p>
+				<p>Choose what it opens, add a logo if you like, and style it.</p>
 			</div>
 			<Panel header='Paste a URL' className='qr-panel__section'>
 				<p className='qr-panel__hint'>Paste a URL</p>
@@ -74,9 +74,10 @@ export default function QRFormPanel ({
 				<p className='qr-panel__hint'>Optional. Put any logo in the middle of the code.</p>
 				<LogoSelector style={settings.style} onChange={onStyleChange} />
 			</Panel>
-			<Panel header='Color Controls' className='qr-panel__section'>
-				<ColorControls
+			<Panel header='Style' className='qr-panel__section'>
+				<StyleControls
 					style={settings.style}
+					format={settings.output.format}
 					detectedLogoColor={detectedLogoColor}
 					onChange={onStyleChange}
 					onReset={onReset}

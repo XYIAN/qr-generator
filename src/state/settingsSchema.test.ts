@@ -83,6 +83,15 @@ describe('migrateSettings', () => {
 		).toBeNull()
 	})
 
+	it('rejects unknown dot and corner styles', () => {
+		const { style } = migrateSettings({
+			style: { dotType: 'stars', cornerSquareType: 'dot', cornerDotType: 7 },
+		})
+		expect(style.dotType).toBe('square')
+		expect(style.cornerSquareType).toBe('dot')
+		expect(style.cornerDotType).toBe('square')
+	})
+
 	it('clamps logo size and padding', () => {
 		const { style } = migrateSettings({
 			style: { logoSrc: '/a.svg', logoSize: 2, logoPadding: 99 },

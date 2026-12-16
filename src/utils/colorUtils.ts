@@ -250,3 +250,71 @@ export async function extractLogoColor (imageSrc: string): Promise<string | null
 
 	return fallbackColor ? rgbToHex(fallbackColor) : null
 }
+
+export function getLuminance (color: string): number | null {
+	const rgb = hexToRgb(color)
+	return rgb ? getRelativeLuminance(rgb) : null
+}
+
+export interface ScanWarning {
+	id: 'low-contrast' | 'light-on-dark' | 'transparent'
+	severity: 'warn' | 'info'
+	text: string
+}
+
+interface ScanWarningInput {
+	/** Every colour the dots use: the foreground, plus the gradient's end. */
+	dotColors: string[]
+	backgroundColor: string
+	isTransparent: boolean
+}
+
+/**
+ * What might stop the code scanning. Uses the dot colour with the worst
+ * contrast, so a gradient is only as good as its lightest stop.
+ */
+export function getScanWarnings ({
+	dotColors,
+	backgroundColor,
+	isTransparent,
+}: ScanWarningInput): ScanWarning[] {
+	if (isTransparent) {
+		return [
+			{
+				id: 'transparent',
+				severity: 'info',
+				text: 'Transparent background: contrast depends on where the code is placed. Keep it on a plain, light surface.',
+			},
+		]
+	}
+
+	const warnings: ScanWarning[] = []
+	const ratios = dotColors
+		.map((color) => getContrastRatio(color, backgroundColor))
+		.filter((ratio): ratio is number => ratio !== null)
+	const worstRatio = ratios.length > 0 ? Math.min(...ratios) : null
+	if (worstRatio !== null && worstRatio < 3) {
+		warnings.push({
+			id: 'low-contrast',
+			severity: 'warn',
+			text: `Low contrast (${worstRatio.toFixed(2)}:1). Aim for at least 3:1 for reliable scanning.`,
+		})
+	}
+
+	const backgroundLuminance = getLuminance(backgroundColor)
+	const isLightOnDark =
+		backgroundLuminance !== null &&
+		dotColors.some((color) => {
+			const luminance = getLuminance(color)
+			return luminance !== null && luminance > backgroundLuminance
+		})
+	if (isLightOnDark) {
+		warnings.push({
+			id: 'light-on-dark',
+			severity: 'warn',
+			text: 'Light dots on a dark background: many scanner apps cannot read inverted codes. Use dark dots on a light background.',
+		})
+	}
+
+	return warnings
+}

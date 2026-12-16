@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
 import type { QRSettings } from '@/types/qrTypes'
-import { buildQrOptions, getErrorCorrectionLevel } from './buildQrOptions'
+import {
+	buildQrOptions,
+	getErrorCorrectionLevel,
+	isBackgroundTransparent,
+} from './buildQrOptions'
 import { getModuleCount } from './qrMatrix'
 import { quietZoneToPixels } from './quietZone'
 
@@ -98,5 +102,73 @@ describe('buildQrOptions', () => {
 			foregroundColor: '#336699',
 		})
 		expect(options.dotsOptions?.color).toBe('#336699')
+	})
+
+	it('applies dot and corner styles', () => {
+		const options = buildQrOptions({
+			settings: {
+				...DEFAULT_QR_SETTINGS,
+				style: {
+					...DEFAULT_QR_SETTINGS.style,
+					dotType: 'dots',
+					cornerSquareType: 'extra-rounded',
+					cornerDotType: 'dot',
+				},
+			},
+			data: 'x',
+		})
+		expect(options.dotsOptions?.type).toBe('dots')
+		expect(options.cornersSquareOptions?.type).toBe('extra-rounded')
+		expect(options.cornersDotOptions?.type).toBe('dot')
+	})
+
+	it('paints dots and corners with the same two-stop gradient', () => {
+		const options = buildQrOptions({
+			settings: {
+				...DEFAULT_QR_SETTINGS,
+				style: {
+					...DEFAULT_QR_SETTINGS.style,
+					foregroundColor: '#0b3d91',
+					useGradient: true,
+					gradientColor: '#0f766e',
+					gradientRotation: 90,
+				},
+			},
+			data: 'x',
+		})
+		const gradient = options.dotsOptions?.gradient
+		expect(gradient?.type).toBe('linear')
+		expect(gradient?.rotation).toBeCloseTo(Math.PI / 2, 10)
+		expect(gradient?.colorStops).toEqual([
+			{ offset: 0, color: '#0b3d91' },
+			{ offset: 1, color: '#0f766e' },
+		])
+		expect(options.cornersSquareOptions?.gradient).toEqual(gradient)
+		expect(options.cornersDotOptions?.gradient).toEqual(gradient)
+	})
+
+	it('has no gradient when it is switched off', () => {
+		const options = buildQrOptions({ settings: DEFAULT_QR_SETTINGS, data: 'x' })
+		expect(options.dotsOptions?.gradient).toBeUndefined()
+		expect(options.cornersSquareOptions?.color).toBe('#000000')
+	})
+
+	it('draws a transparent background except for JPEG', () => {
+		const transparent = {
+			...DEFAULT_QR_SETTINGS,
+			style: { ...DEFAULT_QR_SETTINGS.style, transparentBackground: true },
+		}
+		expect(
+			buildQrOptions({ settings: transparent, data: 'x' }).backgroundOptions?.color,
+		).toBe('transparent')
+		const jpeg = {
+			...transparent,
+			output: { ...transparent.output, format: 'jpeg' as const },
+		}
+		expect(buildQrOptions({ settings: jpeg, data: 'x' }).backgroundOptions?.color).toBe(
+			'#ffffff',
+		)
+		expect(isBackgroundTransparent(jpeg.style, 'jpeg')).toBe(false)
+		expect(isBackgroundTransparent(jpeg.style, 'svg')).toBe(true)
 	})
 })

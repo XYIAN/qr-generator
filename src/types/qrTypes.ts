@@ -1,4 +1,9 @@
-import type { FileExtension } from 'qr-code-styling'
+import type {
+	CornerDotType,
+	CornerSquareType,
+	DotType,
+	FileExtension,
+} from 'qr-code-styling'
 
 export interface LogoOption {
 	label: string
@@ -14,6 +19,16 @@ export interface ContentSettings {
 export interface StyleSettings {
 	foregroundColor: string
 	backgroundColor: string
+	/** Draw no background (PNG, WebP and SVG; JPEG has no transparency). */
+	transparentBackground: boolean
+	/** Blend the dots from foregroundColor into gradientColor. */
+	useGradient: boolean
+	gradientColor: string
+	/** Gradient angle in degrees, 0 = left to right. */
+	gradientRotation: number
+	dotType: DotType
+	cornerSquareType: CornerSquareType
+	cornerDotType: CornerDotType
 	/** Image drawn in the middle of the code; null for no logo. */
 	logoSrc: string | null
 	/** Logo size as a fraction of the code (0.1 to 0.4). */

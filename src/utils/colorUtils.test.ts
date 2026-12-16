@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { getContrastRatio, hasLowContrast } from './colorUtils'
+import {
+	getContrastRatio,
+	getLuminance,
+	getScanWarnings,
+	hasLowContrast,
+} from './colorUtils'
 
 describe('getContrastRatio', () => {
 	it('is 21 for black on white', () => {
@@ -58,5 +63,69 @@ describe('hasLowContrast', () => {
 
 	it('is false when a colour cannot be parsed', () => {
 		expect(hasLowContrast('not-a-colour', '#ffffff')).toBe(false)
+	})
+})
+
+describe('getScanWarnings', () => {
+	const ids = (input: Parameters<typeof getScanWarnings>[0]) =>
+		getScanWarnings(input).map((warning) => warning.id)
+
+	it('has nothing to say about black on white', () => {
+		expect(
+			ids({ dotColors: ['#000000'], backgroundColor: '#ffffff', isTransparent: false }),
+		).toEqual([])
+	})
+
+	it('warns on low contrast and quotes the ratio', () => {
+		const [warning] = getScanWarnings({
+			dotColors: ['#999999'],
+			backgroundColor: '#ffffff',
+			isTransparent: false,
+		})
+		expect(warning.id).toBe('low-contrast')
+		expect(warning.text).toContain('2.85:1')
+	})
+
+	it('judges a gradient by its worst stop', () => {
+		expect(
+			ids({
+				dotColors: ['#000000', '#ffee00'],
+				backgroundColor: '#ffffff',
+				isTransparent: false,
+			}),
+		).toEqual(['low-contrast'])
+	})
+
+	it('warns when dots are lighter than the background, even with good contrast', () => {
+		expect(
+			ids({ dotColors: ['#ffffff'], backgroundColor: '#000000', isTransparent: false }),
+		).toEqual(['light-on-dark'])
+		expect(
+			ids({
+				dotColors: ['#000000', '#ffffff'],
+				backgroundColor: '#333333',
+				isTransparent: false,
+			}),
+		).toEqual(['low-contrast', 'light-on-dark'])
+	})
+
+	it('only notes placement for a transparent background', () => {
+		expect(
+			ids({ dotColors: ['#ffff00'], backgroundColor: '#ffffff', isTransparent: true }),
+		).toEqual(['transparent'])
+	})
+
+	it('ignores colours it cannot parse', () => {
+		expect(
+			ids({ dotColors: ['nope'], backgroundColor: '#ffffff', isTransparent: false }),
+		).toEqual([])
+	})
+})
+
+describe('getLuminance', () => {
+	it('is 0 for black, 1 for white and null for junk', () => {
+		expect(getLuminance('#000000')).toBe(0)
+		expect(getLuminance('#ffffff')).toBeCloseTo(1, 10)
+		expect(getLuminance('junk')).toBeNull()
 	})
 })

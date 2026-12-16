@@ -1,4 +1,5 @@
 import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
+import { PLAIN_LOOK, applyLook } from '@/constants/stylePresets'
 import type {
 	ContentSettings,
 	OutputSettings,
@@ -17,7 +18,8 @@ export type StudioAction =
 	| { type: 'updateContent', payload: Partial<ContentSettings> }
 	| { type: 'updateStyle', payload: Partial<StyleSettings> }
 	| { type: 'updateOutput', payload: Partial<OutputSettings> }
-	| { type: 'resetColors' }
+	/** Back to plain black on white; the logo stays. */
+	| { type: 'resetStyle' }
 	| { type: 'replaceSettings', payload: QRSettings }
 
 export function getEncodedData (content: ContentSettings): string | null {
@@ -64,14 +66,10 @@ export function studioReducer (
 				...settings,
 				output: { ...settings.output, ...action.payload },
 			})
-		case 'resetColors':
+		case 'resetStyle':
 			return withSettings(state, {
 				...settings,
-				style: {
-					...settings.style,
-					foregroundColor: DEFAULT_QR_SETTINGS.style.foregroundColor,
-					backgroundColor: DEFAULT_QR_SETTINGS.style.backgroundColor,
-				},
+				style: applyLook(settings.style, PLAIN_LOOK),
 			})
 		case 'replaceSettings':
 			return withSettings(state, action.payload)
