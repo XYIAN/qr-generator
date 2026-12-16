@@ -25,6 +25,8 @@ interface BatchPanelProps {
 	input: BatchInput
 	result: BatchParseResult
 	settings: QRSettings
+	/** The matched logo colour, if any, so thumbnails look like the ZIP. */
+	foregroundColor?: string
 	onChange: (nextValue: Partial<BatchInput>) => void
 }
 
@@ -47,6 +49,7 @@ export default function BatchPanel ({
 	input,
 	result,
 	settings,
+	foregroundColor,
 	onChange,
 }: BatchPanelProps) {
 	const fileRef = React.useRef<HTMLInputElement>(null)
@@ -175,7 +178,13 @@ export default function BatchPanel ({
 					<Column
 						header=''
 						body={(row: BatchRow) =>
-							row.data ? <BatchThumbnail data={row.data} settings={settings} /> : null}
+							row.data ? (
+								<BatchThumbnail
+									data={row.data}
+									settings={settings}
+									foregroundColor={foregroundColor}
+								/>
+							) : null}
 						style={{ width: '3.5rem' }}
 					/>
 					<Column field='value' header='Value' className='batch-panel__value' />

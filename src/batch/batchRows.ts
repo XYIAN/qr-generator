@@ -1,8 +1,12 @@
-import type { ErrorCorrectionLevel } from 'qr-code-styling'
+import type { ErrorCorrectionLevel, FileExtension } from 'qr-code-styling'
 import { fitsInQrCode } from '@/qr/capacity'
 import { encodeText } from '@/utils/encoders/text'
 import { encodeUrl } from '@/utils/encoders/url'
-import { sanitizeFileBase } from '@/utils/exportUtils'
+import {
+	FILE_EXTENSIONS,
+	MAX_FILE_BASE_LENGTH,
+	sanitizeFileBase,
+} from '@/utils/exportUtils'
 import { getDownloadFileName } from '@/utils/fileUtils'
 import { parseCsv } from './csv'
 
@@ -82,19 +86,49 @@ function suggestFileBase (value: string, kind: BatchValueKind, line: number): st
 	return sanitizeFileBase(value.slice(0, 40)) || `qr-${line}`
 }
 
-/** Appends -2, -3, ... to repeated names (case-insensitively). */
+function withCounter (base: string, counter: number): string {
+	const suffix = `-${counter}`
+	return `${base.slice(0, MAX_FILE_BASE_LENGTH - suffix.length)}${suffix}`
+}
+
+/**
+ * Appends -2, -3, ... to repeated names (case-insensitively), cutting the
+ * name first if needed so the result still fits the length limit.
+ */
 export function makeUniqueFileBases (bases: string[]): string[] {
 	const used = new Set<string>()
 	return bases.map((base) => {
 		let candidate = base
 		let counter = 2
 		while (used.has(candidate.toLowerCase())) {
-			candidate = `${base}-${counter}`
+			candidate = withCounter(base, counter)
 			counter += 1
 		}
 
 		used.add(candidate.toLowerCase())
 		return candidate
+	})
+}
+
+/**
+ * The file names inside a batch ZIP: one per base, each unique once the
+ * extension is added, so no file overwrites another.
+ */
+export function makeUniqueFileNames (bases: string[], format: FileExtension): string[] {
+	const extension = FILE_EXTENSIONS[format]
+	const used = new Set<string>()
+	return bases.map((rawBase) => {
+		const base = sanitizeFileBase(rawBase) || 'qr-code'
+		let candidate = base
+		let counter = 2
+		while (used.has(`${candidate}.${extension}`.toLowerCase())) {
+			candidate = withCounter(base, counter)
+			counter += 1
+		}
+
+		const name = `${candidate}.${extension}`
+		used.add(name.toLowerCase())
+		return name
 	})
 }
 

@@ -21,6 +21,14 @@ export function escapeVCardValue (value: string): string {
 		.replace(/\r\n|\r|\n/g, '\\n')
 }
 
+/**
+ * URL is a uri value in vCard 3.0, not text: commas and semicolons stay as
+ * they are. Only line breaks are removed, since they would end the line.
+ */
+export function toVCardUri (value: string): string {
+	return value.trim().replace(/[\r\n]+/g, '')
+}
+
 /** A vCard 3.0 contact card with the fields most phones import. */
 export function encodeContact (fields: ContactFields): EncodeResult {
 	const first = fields.firstName.trim()
@@ -51,7 +59,7 @@ export function encodeContact (fields: ContactFields): EncodeResult {
 		fields.title.trim() && `TITLE:${escapeVCardValue(fields.title)}`,
 		normalizedPhone && `TEL;TYPE=CELL:${normalizedPhone}`,
 		email && `EMAIL:${escapeVCardValue(email)}`,
-		fields.website.trim() && `URL:${escapeVCardValue(fields.website)}`,
+		fields.website.trim() && `URL:${toVCardUri(fields.website)}`,
 		'END:VCARD',
 	].filter(Boolean)
 

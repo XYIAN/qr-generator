@@ -18,6 +18,14 @@ describe('clampExportSize', () => {
 })
 
 describe('sanitizeFileBase', () => {
+	it('gives the same result when run again (idempotent)', () => {
+		for (const name of ['menu.png.png', `${'c'.repeat(97)}.png.x`, `${'d'.repeat(99)} .png`, 'a.-.png']) {
+			const once = sanitizeFileBase(name)
+			expect(sanitizeFileBase(once)).toBe(once)
+			expect(once.length).toBeLessThanOrEqual(100)
+		}
+	})
+
 	it('drops an image extension', () => {
 		expect(sanitizeFileBase('menu.png')).toBe('menu')
 		expect(sanitizeFileBase('menu.JPEG')).toBe('menu')

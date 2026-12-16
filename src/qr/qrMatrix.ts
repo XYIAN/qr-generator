@@ -48,3 +48,19 @@ export function getModuleCount (
 		return null
 	}
 }
+
+/** The most modules any of these values needs (text, not yet byte-encoded). */
+export function getLargestModuleCount (
+	values: string[],
+	errorCorrectionLevel: ErrorCorrectionLevel,
+): number | null {
+	let largest: number | null = null
+	for (const value of values) {
+		const count = getModuleCount(toQrByteString(value), errorCorrectionLevel)
+		if (count !== null && (largest === null || count > largest)) {
+			largest = count
+		}
+	}
+
+	return largest
+}

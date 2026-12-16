@@ -14,8 +14,11 @@ import { useQrPreview } from '@/hooks/useQRCodeStyling'
 import {
 	buildQrOptions,
 	getErrorCorrectionLevel,
+	getMatchedForeground,
 	isBackgroundTransparent,
 } from '@/qr/buildQrOptions'
+import { getLargestModuleCount } from '@/qr/qrMatrix'
+import { getMinimumSize } from '@/qr/quietZone'
 import { renderQr } from '@/qr/renderQr'
 import {
 	applyPreset,
@@ -165,8 +168,7 @@ export default function QRStudioPage () {
 		useLogo: style.logoSrc !== null,
 		logoSrc: style.logoSrc,
 	})
-	const foregroundColor =
-		style.autoMatchLogoColor && detectedColor ? detectedColor : undefined
+	const foregroundColor = getMatchedForeground(style, detectedColor)
 
 	const previewOptions = React.useMemo(
 		() =>
@@ -239,6 +241,19 @@ export default function QRStudioPage () {
 		? batchValidRows.length === 0
 		: encodedData === null
 	const defaultFileBase = getDefaultFileBase(settings.content)
+	const largestModuleCount = React.useMemo(
+		() =>
+			getLargestModuleCount(
+				isBatch
+					? batchResult.rows.flatMap((row) => (row.data === null ? [] : [row.data]))
+					: encodedData === null ? [] : [encodedData],
+				errorCorrectionLevel,
+			),
+		[batchResult, encodedData, errorCorrectionLevel, isBatch],
+	)
+	const minimumSize = largestModuleCount === null
+		? null
+		: getMinimumSize(largestModuleCount, settings.output.quietZone)
 
 	const renderExport = (format: OutputSettings['format']) =>
 		renderQr(
@@ -332,6 +347,7 @@ export default function QRStudioPage () {
 							onReset={handleReset}
 							mode={mode}
 							onModeChange={setMode}
+							isModeLocked={progress !== null}
 							batchInput={batchInput}
 							batchResult={batchResult}
 							onBatchChange={(next) =>
@@ -372,6 +388,7 @@ export default function QRStudioPage () {
 								onChange={handleOutputChange}
 								onDownload={() => void handleDownload()}
 								onCopy={() => void handleCopy()}
+								minimumSize={minimumSize}
 								batchCount={isBatch ? batchValidRows.length : null}
 								progress={progress}
 								onCancel={() => abortRef.current?.abort()}

@@ -1,6 +1,11 @@
 import qrcode from 'qrcode-generator'
 import { describe, expect, it } from 'vitest'
-import { detectQrMode, getModuleCount, toQrByteString } from './qrMatrix'
+import {
+	detectQrMode,
+	getLargestModuleCount,
+	getModuleCount,
+	toQrByteString,
+} from './qrMatrix'
 
 describe('toQrByteString', () => {
 	it('leaves ASCII unchanged', () => {
@@ -70,5 +75,14 @@ describe('getModuleCount', () => {
 		expect(getModuleCount('a'.repeat(1274), 'H')).toBeNull()
 		expect(getModuleCount('a'.repeat(2953), 'L')).toBe(177)
 		expect(getModuleCount('a'.repeat(2954), 'L')).toBeNull()
+	})
+})
+
+describe('getLargestModuleCount', () => {
+	it('returns the biggest code among the values, or null for none', () => {
+		expect(getLargestModuleCount(['a', 'x'.repeat(200), 'b'], 'Q')).toBe(
+			getModuleCount('x'.repeat(200), 'Q'),
+		)
+		expect(getLargestModuleCount([], 'Q')).toBeNull()
 	})
 })
