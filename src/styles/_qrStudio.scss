@@ -11,7 +11,9 @@
 
 .studio-page__grid {
 	display: grid;
-	grid-template-columns: 1fr;
+	// minmax(0, 1fr), not 1fr: otherwise the 320 px preview sets the column's
+	// minimum width and the whole page scrolls sideways on a phone.
+	grid-template-columns: minmax(0, 1fr);
 	gap: 1rem;
 }
 
@@ -206,9 +208,11 @@
 		align-items: start;
 	}
 
+	// height: auto, or the sticky panel fills its grid cell and cannot stick.
 	.preview-panel {
 		position: sticky;
 		top: 1.5rem;
+		height: auto;
 	}
 }
 
@@ -416,4 +420,17 @@
 
 .studio-page__presets {
 	margin-top: 1rem;
+}
+
+.download-controls .qr-panel__field-label {
+	display: block;
+}
+
+.qr-panel__row--inline .p-button {
+	flex-shrink: 0;
+}
+
+.preview-panel__qr-host canvas {
+	max-width: 100%;
+	height: auto !important;
 }
