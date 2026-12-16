@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
 import type { QRSettings } from '@/types/qrTypes'
-import { buildQrOptions } from './buildQrOptions'
+import { buildQrOptions, getErrorCorrectionLevel } from './buildQrOptions'
+import { getModuleCount } from './qrMatrix'
+import { quietZoneToPixels } from './quietZone'
 
 const withLogo: QRSettings = {
 	...DEFAULT_QR_SETTINGS,
@@ -18,10 +20,11 @@ describe('buildQrOptions', () => {
 			settings: DEFAULT_QR_SETTINGS,
 			data: 'https://example.com',
 		})
+		const modules = getModuleCount('https://example.com', 'Q') as number
 		expect(options).toMatchObject({
-			width: 320,
-			height: 320,
-			margin: 12,
+			width: 1024,
+			height: 1024,
+			margin: quietZoneToPixels(4, 1024, modules),
 			data: 'https://example.com',
 			dotsOptions: { color: '#000000' },
 			backgroundOptions: { color: '#ffffff' },
@@ -47,15 +50,26 @@ describe('buildQrOptions', () => {
 		expect(options.qrOptions?.errorCorrectionLevel).toBe('Q')
 	})
 
-	it('scales pixel margins with the requested size', () => {
+	it('keeps the quiet zone the same number of modules at any size', () => {
+		const small = buildQrOptions({ settings: withLogo, data: 'x', size: 320 })
+		const large = buildQrOptions({ settings: withLogo, data: 'x', size: 640 })
+		expect(large.width).toBe(640)
+		expect(Math.abs((large.margin as number) - 2 * (small.margin as number)))
+			.toBeLessThanOrEqual(1)
+		expect(large.imageOptions?.margin).toBe(13)
+	})
+
+	it('encodes non-ASCII text as UTF-8 bytes', () => {
 		const options = buildQrOptions({
-			settings: withLogo,
-			data: 'x',
-			size: 640,
+			settings: DEFAULT_QR_SETTINGS,
+			data: 'https://example.com/café',
 		})
-		expect(options.width).toBe(640)
-		expect(options.margin).toBe(24)
-		expect(options.imageOptions?.margin).toBe(12)
+		expect(options.data).toBe('https://example.com/caf\u00c3\u00a9')
+	})
+
+	it('reports the error correction level it uses', () => {
+		expect(getErrorCorrectionLevel(DEFAULT_QR_SETTINGS)).toBe('Q')
+		expect(getErrorCorrectionLevel(withLogo)).toBe('H')
 	})
 
 	it('lets a sampled logo colour override the foreground', () => {

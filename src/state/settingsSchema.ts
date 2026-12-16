@@ -1,4 +1,6 @@
 import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
+import { MAX_QUIET_ZONE } from '@/qr/quietZone'
+import { MAX_EXPORT_SIZE, MIN_EXPORT_SIZE } from '@/utils/exportUtils'
 import {
 	SETTINGS_SCHEMA_VERSION,
 	type ContentSettings,
@@ -74,9 +76,10 @@ function readStyle (raw: UnknownRecord): StyleSettings {
 function readOutput (raw: UnknownRecord): OutputSettings {
 	const defaults = DEFAULT_QR_SETTINGS.output
 	return {
-		size: pickNumber(raw.size, defaults.size, 64, 4096),
-		margin: pickNumber(raw.margin, defaults.margin, 0, 512),
+		size: pickNumber(raw.size, defaults.size, MIN_EXPORT_SIZE, MAX_EXPORT_SIZE),
+		quietZone: pickNumber(raw.quietZone, defaults.quietZone, 0, MAX_QUIET_ZONE),
 		format: pickOneOf(raw.format, FORMATS, defaults.format),
+		fileName: pickString(raw.fileName, defaults.fileName),
 	}
 }
 
@@ -91,6 +94,7 @@ export function migrateSettings (input: unknown): QRSettings {
 	}
 
 	// Version 0 was one flat object: { url, width, height, margin, colours, logo }.
+	// Its 320 px size and pixel margin are dropped in favour of today's defaults.
 	const isFlat = input.schemaVersion === undefined &&
 		!('content' in input) && !('style' in input) && !('output' in input)
 	if (isFlat) {
@@ -98,7 +102,7 @@ export function migrateSettings (input: unknown): QRSettings {
 			schemaVersion: SETTINGS_SCHEMA_VERSION,
 			content: readContent(input),
 			style: readStyle(input),
-			output: readOutput({ ...input, size: input.width }),
+			output: structuredClone(DEFAULT_QR_SETTINGS.output),
 		}
 	}
 

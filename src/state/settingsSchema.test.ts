@@ -21,7 +21,7 @@ describe('migrateSettings', () => {
 			...DEFAULT_QR_SETTINGS,
 			content: { url: 'https://example.org/a' },
 			style: { ...DEFAULT_QR_SETTINGS.style, foregroundColor: '#112233' },
-			output: { size: 1024, margin: 40, format: 'svg' },
+			output: { size: 2048, quietZone: 6, format: 'svg', fileName: 'menu' },
 		}
 		expect(migrateSettings(input)).toEqual(input)
 	})
@@ -48,7 +48,7 @@ describe('migrateSettings', () => {
 				logoSrc: '/logos/ring-mark.svg',
 				autoMatchLogoColor: true,
 			},
-			output: { size: 320, margin: 12, format: 'png' },
+			output: DEFAULT_QR_SETTINGS.output,
 		})
 	})
 
@@ -57,19 +57,23 @@ describe('migrateSettings', () => {
 			schemaVersion: 1,
 			content: { url: 7, extra: 'x' },
 			style: { foregroundColor: 'red', backgroundColor: '#fff', useLogo: 'yes' },
-			output: { size: 'big', margin: -5, format: 'gif' },
+			output: { size: 'big', quietZone: -5, format: 'gif', fileName: 3 },
 			somethingElse: true,
 		})
 		expect(result).toEqual({
 			...DEFAULT_QR_SETTINGS,
-			output: { ...DEFAULT_QR_SETTINGS.output, margin: 0 },
+			output: { ...DEFAULT_QR_SETTINGS.output, quietZone: 0 },
 		})
 	})
 
 	it('clamps the export size', () => {
-		expect(migrateSettings({ output: { size: 10 } }).output.size).toBe(64)
+		expect(migrateSettings({ output: { size: 10 } }).output.size).toBe(128)
 		expect(migrateSettings({ output: { size: 99999 } }).output.size).toBe(4096)
 		expect(migrateSettings({ output: { size: 511.6 } }).output.size).toBe(512)
+	})
+
+	it('clamps the quiet zone to 0 to 10 modules', () => {
+		expect(migrateSettings({ output: { quietZone: 25 } }).output.quietZone).toBe(10)
 	})
 
 	it('turns the logo off when there is no logo source', () => {
