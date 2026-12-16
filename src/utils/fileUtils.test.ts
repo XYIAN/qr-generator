@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
 import {
+	getDefaultFileBase,
 	getDownloadFileName,
 	getObjectUrlForFile,
 	isObjectUrl,
@@ -56,5 +58,20 @@ describe('getObjectUrlForFile and revokeObjectUrl', () => {
 		const objectUrl = getObjectUrlForFile(file)
 		expect(isObjectUrl(objectUrl)).toBe(true)
 		expect(() => revokeObjectUrl(objectUrl)).not.toThrow()
+	})
+})
+
+describe('getDefaultFileBase', () => {
+	const content = DEFAULT_QR_SETTINGS.content
+
+	it('names URLs after their host', () => {
+		expect(getDefaultFileBase({ ...content, url: 'https://shop.example.com/x' })).toBe(
+			'shop-qr',
+		)
+	})
+
+	it('names other content after its type', () => {
+		expect(getDefaultFileBase({ ...content, type: 'wifi' })).toBe('wifi-qr')
+		expect(getDefaultFileBase({ ...content, type: 'contact' })).toBe('contact-qr')
 	})
 })

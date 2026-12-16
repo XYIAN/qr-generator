@@ -1,12 +1,14 @@
 import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
 import { PLAIN_LOOK, applyLook } from '@/constants/stylePresets'
+import type { ErrorCorrectionLevel } from 'qr-code-styling'
 import type {
 	ContentSettings,
 	OutputSettings,
 	QRSettings,
 	StyleSettings,
 } from '@/types/qrTypes'
-import { isValidHttpUrl } from '@/utils/urlUtils'
+import { fitsInQrCode } from '@/qr/capacity'
+import { encodeContent } from '@/utils/encoders'
 
 export interface StudioState {
 	settings: QRSettings
@@ -22,8 +24,24 @@ export type StudioAction =
 	| { type: 'resetStyle' }
 	| { type: 'replaceSettings', payload: QRSettings }
 
-export function getEncodedData (content: ContentSettings): string | null {
-	return isValidHttpUrl(content.url) ? content.url.trim() : null
+/**
+ * The string to encode, or null when the form is incomplete or the result
+ * would not fit in a code at this error correction level.
+ */
+export function getEncodedData (
+	content: ContentSettings,
+	errorCorrectionLevel: ErrorCorrectionLevel = 'H',
+): string | null {
+	const result = encodeContent(content)
+	if (!result.ok || !fitsInQrCode(result.data, errorCorrectionLevel)) {
+		return null
+	}
+
+	return result.data
+}
+
+function getLevel (settings: QRSettings): ErrorCorrectionLevel {
+	return settings.style.logoSrc ? 'H' : 'Q'
 }
 
 export function createInitialState (
@@ -32,7 +50,7 @@ export function createInitialState (
 	return {
 		settings,
 		previewData:
-			getEncodedData(settings.content) ??
+			getEncodedData(settings.content, getLevel(settings)) ??
 			(getEncodedData(DEFAULT_QR_SETTINGS.content) as string),
 	}
 }
@@ -40,7 +58,8 @@ export function createInitialState (
 function withSettings (state: StudioState, settings: QRSettings): StudioState {
 	return {
 		settings,
-		previewData: getEncodedData(settings.content) ?? state.previewData,
+		previewData:
+			getEncodedData(settings.content, getLevel(settings)) ?? state.previewData,
 	}
 }
 

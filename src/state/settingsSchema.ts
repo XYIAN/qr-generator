@@ -8,6 +8,7 @@ import { MAX_QUIET_ZONE } from '@/qr/quietZone'
 import { MAX_EXPORT_SIZE, MIN_EXPORT_SIZE } from '@/utils/exportUtils'
 import { MAX_LOGO_PADDING, clampLogoSize } from '@/utils/logoUtils'
 import {
+	CONTENT_TYPES,
 	SETTINGS_SCHEMA_VERSION,
 	type ContentSettings,
 	type OutputSettings,
@@ -57,10 +58,39 @@ function pickOneOf<T extends string> (
 	return options.includes(value as T) ? (value as T) : fallback
 }
 
+/** Reads the string fields of `defaults` from `raw`, keeping defaults for the rest. */
+function readStrings<T extends object> (raw: unknown, defaults: T): T {
+	const record = isRecord(raw) ? raw : {}
+	const result = { ...defaults } as Record<string, unknown>
+	for (const [key, fallback] of Object.entries(defaults)) {
+		if (typeof fallback === 'string') {
+			result[key] = pickString(record[key], fallback)
+		}
+	}
+
+	return result as T
+}
+
 function readContent (raw: UnknownRecord): ContentSettings {
 	const defaults = DEFAULT_QR_SETTINGS.content
+	const wifi = isRecord(raw.wifi) ? raw.wifi : {}
 	return {
+		type: pickOneOf(raw.type, CONTENT_TYPES, defaults.type),
 		url: pickString(raw.url, defaults.url),
+		text: pickString(raw.text, defaults.text),
+		wifi: {
+			...readStrings(wifi, defaults.wifi),
+			security: pickOneOf(
+				wifi.security,
+				['WPA', 'WEP', 'nopass'] as const,
+				defaults.wifi.security,
+			),
+			hidden: pickBoolean(wifi.hidden, defaults.wifi.hidden),
+		},
+		email: readStrings(raw.email, defaults.email),
+		phone: pickString(raw.phone, defaults.phone),
+		sms: readStrings(raw.sms, defaults.sms),
+		contact: readStrings(raw.contact, defaults.contact),
 	}
 }
 

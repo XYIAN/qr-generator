@@ -23,8 +23,19 @@ describe('isValidHttpUrl', () => {
 		expect(isValidHttpUrl('javascript:alert(1)')).toBe(false)
 	})
 
-	it('currently rejects an upper-case scheme (known gap, see the remake proposal)', () => {
-		expect(isValidHttpUrl('HTTPS://example.com')).toBe(false)
+	it('accepts an upper-case scheme', () => {
+		expect(isValidHttpUrl('HTTPS://example.com')).toBe(true)
+		expect(isValidHttpUrl('Http://Example.com/Path')).toBe(true)
+	})
+
+	it('rejects a scheme with no host', () => {
+		expect(isValidHttpUrl('https://')).toBe(false)
+		expect(isValidHttpUrl('http:// ')).toBe(false)
+	})
+
+	it('rejects values that only look like URLs', () => {
+		expect(isValidHttpUrl('https://exa mple.com')).toBe(false)
+		expect(isValidHttpUrl('https:example.com')).toBe(false)
 	})
 })
 
@@ -45,6 +56,10 @@ describe('addHttpsPrefix', () => {
 	it('returns an empty string for blank input', () => {
 		expect(addHttpsPrefix('')).toBe('')
 		expect(addHttpsPrefix('   ')).toBe('')
+	})
+
+	it('leaves an upper-case scheme alone', () => {
+		expect(addHttpsPrefix('HTTPS://example.com')).toBe('HTTPS://example.com')
 	})
 
 	it('produces a value isValidHttpUrl accepts', () => {

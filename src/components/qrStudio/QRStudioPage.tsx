@@ -11,6 +11,7 @@ import { useLogoColor } from '@/hooks/useLogoColor'
 import { useQrPreview } from '@/hooks/useQRCodeStyling'
 import {
 	buildQrOptions,
+	getErrorCorrectionLevel,
 	isBackgroundTransparent,
 } from '@/qr/buildQrOptions'
 import { renderQr } from '@/qr/renderQr'
@@ -31,7 +32,7 @@ import {
 } from '@/utils/exportUtils'
 import {
 	downloadBlob,
-	getDownloadFileName,
+	getDefaultFileBase,
 	isObjectUrl,
 	revokeObjectUrl,
 } from '@/utils/fileUtils'
@@ -117,12 +118,12 @@ export default function QRStudioPage () {
 		dispatch({ type: 'updateOutput', payload })
 	}
 
-	const encodedData = getEncodedData(settings.content)
-	const isDownloadDisabled = encodedData === null
-	const defaultFileBase = getDownloadFileName(settings.content.url).replace(
-		/\.png$/,
-		'',
+	const encodedData = getEncodedData(
+		settings.content,
+		getErrorCorrectionLevel(settings),
 	)
+	const isDownloadDisabled = encodedData === null
+	const defaultFileBase = getDefaultFileBase(settings.content)
 
 	const renderExport = (format: OutputSettings['format']) =>
 		renderQr(

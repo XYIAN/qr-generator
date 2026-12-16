@@ -1,21 +1,39 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
+import type { ContentSettings } from '@/types/qrTypes'
 import {
 	createInitialState,
 	getEncodedData,
 	studioReducer,
 } from './studioReducer'
 
+const url = (value: string): ContentSettings => ({
+	...DEFAULT_QR_SETTINGS.content,
+	url: value,
+})
+
 describe('getEncodedData', () => {
 	it('returns the trimmed URL when it is valid', () => {
-		expect(getEncodedData({ url: ' https://example.com/a ' })).toBe(
+		expect(getEncodedData(url(' https://example.com/a '))).toBe(
 			'https://example.com/a',
 		)
 	})
 
+	it('encodes the chosen content type', () => {
+		expect(
+			getEncodedData({ ...url(''), type: 'phone', phone: '+1 (555) 010-0000' }),
+		).toBe('tel:+15550100000')
+	})
+
+	it('returns null when the content will not fit at the given level', () => {
+		const long = { ...url(''), type: 'text' as const, text: 'a'.repeat(1500) }
+		expect(getEncodedData(long, 'L')).toBe('a'.repeat(1500))
+		expect(getEncodedData(long, 'H')).toBeNull()
+	})
+
 	it('returns null when the URL is not valid', () => {
-		expect(getEncodedData({ url: 'example.com' })).toBeNull()
-		expect(getEncodedData({ url: '' })).toBeNull()
+		expect(getEncodedData(url('example.com'))).toBeNull()
+		expect(getEncodedData(url(''))).toBeNull()
 	})
 })
 
@@ -30,7 +48,7 @@ describe('studioReducer', () => {
 	it('falls back to the default preview when the given content is invalid', () => {
 		const state = createInitialState({
 			...DEFAULT_QR_SETTINGS,
-			content: { url: 'nope' },
+			content: url('nope'),
 		})
 		expect(state.previewData).toBe('https://example.com')
 	})
@@ -100,7 +118,7 @@ describe('studioReducer', () => {
 	it('replaces all settings at once', () => {
 		const replacement = {
 			...DEFAULT_QR_SETTINGS,
-			content: { url: 'https://example.net' },
+			content: url('https://example.net'),
 		}
 		const next = studioReducer(initial, {
 			type: 'replaceSettings',
