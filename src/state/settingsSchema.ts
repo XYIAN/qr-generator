@@ -1,4 +1,9 @@
 import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
+import {
+	CORNER_DOT_TYPES,
+	CORNER_SQUARE_TYPES,
+	DOT_TYPES,
+} from '@/constants/stylePresets'
 import { MAX_QUIET_ZONE } from '@/qr/quietZone'
 import { MAX_EXPORT_SIZE, MIN_EXPORT_SIZE } from '@/utils/exportUtils'
 import { MAX_LOGO_PADDING, clampLogoSize } from '@/utils/logoUtils'
@@ -71,6 +76,33 @@ function readStyle (raw: UnknownRecord): StyleSettings {
 	return {
 		foregroundColor: pickColor(raw.foregroundColor, defaults.foregroundColor),
 		backgroundColor: pickColor(raw.backgroundColor, defaults.backgroundColor),
+		transparentBackground: pickBoolean(
+			raw.transparentBackground,
+			defaults.transparentBackground,
+		),
+		useGradient: pickBoolean(raw.useGradient, defaults.useGradient),
+		gradientColor: pickColor(raw.gradientColor, defaults.gradientColor),
+		gradientRotation: pickNumber(
+			raw.gradientRotation,
+			defaults.gradientRotation,
+			0,
+			360,
+		),
+		dotType: pickOneOf(
+			raw.dotType,
+			DOT_TYPES.map((option) => option.value),
+			defaults.dotType,
+		),
+		cornerSquareType: pickOneOf(
+			raw.cornerSquareType,
+			CORNER_SQUARE_TYPES.map((option) => option.value),
+			defaults.cornerSquareType,
+		),
+		cornerDotType: pickOneOf(
+			raw.cornerDotType,
+			CORNER_DOT_TYPES.map((option) => option.value),
+			defaults.cornerDotType,
+		),
 		logoSrc,
 		logoSize:
 			typeof raw.logoSize === 'number'

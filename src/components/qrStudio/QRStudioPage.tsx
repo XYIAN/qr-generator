@@ -9,7 +9,10 @@ import AppShell from '@/components/appShell/AppShell'
 import { BRAND } from '@/constants/brand'
 import { useLogoColor } from '@/hooks/useLogoColor'
 import { useQrPreview } from '@/hooks/useQRCodeStyling'
-import { buildQrOptions } from '@/qr/buildQrOptions'
+import {
+	buildQrOptions,
+	isBackgroundTransparent,
+} from '@/qr/buildQrOptions'
 import { renderQr } from '@/qr/renderQr'
 import {
 	createInitialState,
@@ -107,7 +110,7 @@ export default function QRStudioPage () {
 	}
 
 	const handleReset = () => {
-		dispatch({ type: 'resetColors' })
+		dispatch({ type: 'resetStyle' })
 	}
 
 	const handleOutputChange = (payload: Partial<OutputSettings>) => {
@@ -192,7 +195,10 @@ export default function QRStudioPage () {
 								px.
 							</p>
 						</div>
-						<QRPreviewPanel containerRef={containerRef} />
+						<QRPreviewPanel
+							containerRef={containerRef}
+							isTransparent={isBackgroundTransparent(style, settings.output.format)}
+						/>
 						<div className='qr-panel__section'>
 							<ExportControls
 								output={settings.output}

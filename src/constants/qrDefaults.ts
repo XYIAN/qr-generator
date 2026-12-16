@@ -8,6 +8,13 @@ export const DEFAULT_QR_SETTINGS: QRSettings = {
 	style: {
 		foregroundColor: '#000000',
 		backgroundColor: '#ffffff',
+		transparentBackground: false,
+		useGradient: false,
+		gradientColor: '#1d4ed8',
+		gradientRotation: 45,
+		dotType: 'square',
+		cornerSquareType: 'square',
+		cornerDotType: 'square',
 		logoSrc: null,
 		logoSize: 0.3,
 		logoPadding: 6,

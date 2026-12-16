@@ -76,19 +76,25 @@ describe('studioReducer', () => {
 		expect(sized.settings.style).toBe(styled.settings.style)
 	})
 
-	it('resets only the colours', () => {
+	it('resets the look to plain black on white but keeps the logo', () => {
 		const changed = studioReducer(initial, {
 			type: 'updateStyle',
 			payload: {
 				foregroundColor: '#ff0000',
 				backgroundColor: '#00ff00',
+				useGradient: true,
+				transparentBackground: true,
+				dotType: 'dots',
+				logoSrc: '/logos/ring-mark.svg',
 				autoMatchLogoColor: true,
 			},
 		})
-		const reset = studioReducer(changed, { type: 'resetColors' })
-		expect(reset.settings.style.foregroundColor).toBe('#000000')
-		expect(reset.settings.style.backgroundColor).toBe('#ffffff')
-		expect(reset.settings.style.autoMatchLogoColor).toBe(true)
+		const reset = studioReducer(changed, { type: 'resetStyle' })
+		expect(reset.settings.style).toEqual({
+			...DEFAULT_QR_SETTINGS.style,
+			logoSrc: '/logos/ring-mark.svg',
+			autoMatchLogoColor: true,
+		})
 	})
 
 	it('replaces all settings at once', () => {
