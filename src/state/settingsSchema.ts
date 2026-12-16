@@ -1,0 +1,111 @@
+import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
+import {
+	SETTINGS_SCHEMA_VERSION,
+	type ContentSettings,
+	type OutputSettings,
+	type QRSettings,
+	type StyleSettings,
+} from '@/types/qrTypes'
+
+type UnknownRecord = Record<string, unknown>
+
+const HEX_COLOR = /^#[0-9a-f]{6}$/i
+const FORMATS: readonly OutputSettings['format'][] = ['png', 'svg', 'jpeg', 'webp']
+
+function isRecord (value: unknown): value is UnknownRecord {
+	return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function pickString (value: unknown, fallback: string): string {
+	return typeof value === 'string' ? value : fallback
+}
+
+function pickColor (value: unknown, fallback: string): string {
+	return typeof value === 'string' && HEX_COLOR.test(value) ? value : fallback
+}
+
+function pickBoolean (value: unknown, fallback: boolean): boolean {
+	return typeof value === 'boolean' ? value : fallback
+}
+
+function pickNumber (
+	value: unknown,
+	fallback: number,
+	min: number,
+	max: number,
+): number {
+	if (typeof value !== 'number' || !Number.isFinite(value)) {
+		return fallback
+	}
+
+	return Math.min(max, Math.max(min, Math.round(value)))
+}
+
+function pickOneOf<T extends string> (
+	value: unknown,
+	options: readonly T[],
+	fallback: T,
+): T {
+	return options.includes(value as T) ? (value as T) : fallback
+}
+
+function readContent (raw: UnknownRecord): ContentSettings {
+	const defaults = DEFAULT_QR_SETTINGS.content
+	return {
+		url: pickString(raw.url, defaults.url),
+	}
+}
+
+function readStyle (raw: UnknownRecord): StyleSettings {
+	const defaults = DEFAULT_QR_SETTINGS.style
+	const logoSrc = typeof raw.logoSrc === 'string' ? raw.logoSrc : null
+	return {
+		foregroundColor: pickColor(raw.foregroundColor, defaults.foregroundColor),
+		backgroundColor: pickColor(raw.backgroundColor, defaults.backgroundColor),
+		useLogo: pickBoolean(raw.useLogo, defaults.useLogo) && logoSrc !== null,
+		logoSrc,
+		autoMatchLogoColor: pickBoolean(
+			raw.autoMatchLogoColor,
+			defaults.autoMatchLogoColor,
+		),
+	}
+}
+
+function readOutput (raw: UnknownRecord): OutputSettings {
+	const defaults = DEFAULT_QR_SETTINGS.output
+	return {
+		size: pickNumber(raw.size, defaults.size, 64, 4096),
+		margin: pickNumber(raw.margin, defaults.margin, 0, 512),
+		format: pickOneOf(raw.format, FORMATS, defaults.format),
+	}
+}
+
+/**
+ * Turns anything (a saved preset, a share link, an old flat settings object)
+ * into valid current settings. Unknown fields are dropped, missing or invalid
+ * ones fall back to the defaults, so a bad entry can never break the page.
+ */
+export function migrateSettings (input: unknown): QRSettings {
+	if (!isRecord(input)) {
+		return structuredClone(DEFAULT_QR_SETTINGS)
+	}
+
+	// Version 0 was one flat object: { url, width, height, margin, colours, logo }.
+	const isFlat = input.schemaVersion === undefined &&
+		!('content' in input) && !('style' in input) && !('output' in input)
+	if (isFlat) {
+		return {
+			schemaVersion: SETTINGS_SCHEMA_VERSION,
+			content: readContent(input),
+			style: readStyle(input),
+			output: readOutput({ ...input, size: input.width }),
+		}
+	}
+
+	return {
+		schemaVersion: SETTINGS_SCHEMA_VERSION,
+		content: readContent(isRecord(input.content) ? input.content : {}),
+		style: readStyle(isRecord(input.style) ? input.style : {}),
+		output: readOutput(isRecord(input.output) ? input.output : {}),
+	}
+}

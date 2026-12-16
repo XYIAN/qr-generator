@@ -24,3 +24,15 @@ export function getDownloadFileName (urlValue: string): string {
 		return 'qr-code.png'
 	}
 }
+
+/** Saves a blob through a temporary link. Browser only. */
+export function downloadBlob (blob: Blob, fileName: string): void {
+	const objectUrl = URL.createObjectURL(blob)
+	const link = document.createElement('a')
+	link.href = objectUrl
+	link.download = fileName
+	document.body.append(link)
+	link.click()
+	link.remove()
+	setTimeout(() => URL.revokeObjectURL(objectUrl), 0)
+}

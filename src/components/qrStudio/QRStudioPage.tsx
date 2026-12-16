@@ -6,72 +6,40 @@ import { Divider } from 'primereact/divider'
 import { Panel } from 'primereact/panel'
 import AppShell from '@/components/appShell/AppShell'
 import { BRAND } from '@/constants/brand'
-import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
 import { useLogoColor } from '@/hooks/useLogoColor'
-import { useQRCodeStyling } from '@/hooks/useQRCodeStyling'
-import type { QRSettings } from '@/types/qrTypes'
+import { useQrPreview } from '@/hooks/useQRCodeStyling'
+import { buildQrOptions } from '@/qr/buildQrOptions'
+import { renderQr } from '@/qr/renderQr'
 import {
+	createInitialState,
+	getEncodedData,
+	studioReducer,
+} from '@/state/studioReducer'
+import type { ContentSettings, StyleSettings } from '@/types/qrTypes'
+import {
+	downloadBlob,
 	getDownloadFileName,
 	isObjectUrl,
 	revokeObjectUrl,
 } from '@/utils/fileUtils'
-import { isValidHttpUrl } from '@/utils/urlUtils'
 import DownloadControls from './DownloadControls'
 import QRFormPanel from './QRFormPanel'
 import QRPreviewPanel from './QRPreviewPanel'
 
-interface QRStudioState {
-	settings: QRSettings
-	previewUrl: string
-}
-
-type QRStudioAction =
-	| {
-			type: 'update'
-			payload: Partial<QRSettings>
-	  }
-	| {
-			type: 'resetColors'
-	  }
-
-function qrStudioReducer (
-	state: QRStudioState,
-	action: QRStudioAction,
-): QRStudioState {
-	if (action.type === 'resetColors') {
-		return {
-			...state,
-			settings: {
-				...state.settings,
-				foregroundColor: DEFAULT_QR_SETTINGS.foregroundColor,
-				backgroundColor: DEFAULT_QR_SETTINGS.backgroundColor,
-			},
-		}
-	}
-
-	const nextSettings = {
-		...state.settings,
-		...action.payload,
-	}
-
-	return {
-		settings: nextSettings,
-		previewUrl: isValidHttpUrl(nextSettings.url)
-			? nextSettings.url
-			: state.previewUrl,
-	}
-}
+const PREVIEW_SIZE = 320
 
 export default function QRStudioPage () {
-	const [state, dispatch] = React.useReducer(qrStudioReducer, {
-		settings: DEFAULT_QR_SETTINGS,
-		previewUrl: DEFAULT_QR_SETTINGS.url,
-	})
-	const { settings, previewUrl } = state
+	const [state, dispatch] = React.useReducer(
+		studioReducer,
+		undefined,
+		() => createInitialState(),
+	)
+	const { settings, previewData } = state
+	const { style } = settings
 	const objectUrlRef = React.useRef<string | null>(null)
 
 	React.useEffect(() => {
-		const currentLogoSrc = settings.logoSrc
+		const currentLogoSrc = style.logoSrc
 		const previousObjectUrl = objectUrlRef.current
 
 		if (
@@ -83,7 +51,7 @@ export default function QRStudioPage () {
 		}
 
 		objectUrlRef.current = isObjectUrl(currentLogoSrc) ? currentLogoSrc : null
-	}, [settings.logoSrc])
+	}, [style.logoSrc])
 
 	React.useEffect(() => {
 		return () => {
@@ -94,41 +62,55 @@ export default function QRStudioPage () {
 	}, [])
 
 	const { detectedColor } = useLogoColor({
-		isEnabled: settings.autoMatchLogoColor,
-		useLogo: settings.useLogo,
-		logoSrc: settings.logoSrc,
+		isEnabled: style.autoMatchLogoColor,
+		useLogo: style.useLogo,
+		logoSrc: style.logoSrc,
 	})
+	const foregroundColor =
+		style.autoMatchLogoColor && detectedColor ? detectedColor : undefined
 
-	const previewSettings = React.useMemo(
-		() => ({
-			...settings,
-			foregroundColor:
-				settings.autoMatchLogoColor && detectedColor
-					? detectedColor
-					: settings.foregroundColor,
-			url: isValidHttpUrl(settings.url) ? settings.url : previewUrl,
-		}),
-		[detectedColor, previewUrl, settings],
+	const previewOptions = React.useMemo(
+		() =>
+			buildQrOptions({
+				settings,
+				data: previewData,
+				size: PREVIEW_SIZE,
+				foregroundColor,
+			}),
+		[foregroundColor, previewData, settings],
 	)
+	const { containerRef } = useQrPreview(previewOptions)
 
-	const { containerRef, downloadPng } = useQRCodeStyling(previewSettings)
+	const handleContentChange = (payload: Partial<ContentSettings>) => {
+		dispatch({ type: 'updateContent', payload })
+	}
 
-	const handleUpdateState = (nextValue: Partial<QRSettings>) => {
-		dispatch({
-			type: 'update',
-			payload: nextValue,
-		})
+	const handleStyleChange = (payload: Partial<StyleSettings>) => {
+		dispatch({ type: 'updateStyle', payload })
 	}
 
 	const handleReset = () => {
 		dispatch({ type: 'resetColors' })
 	}
 
-	const isDownloadDisabled = !isValidHttpUrl(settings.url)
+	const encodedData = getEncodedData(settings.content)
+	const isDownloadDisabled = encodedData === null
 
-	const handleDownloadPng = () => {
-		const fileName = getDownloadFileName(settings.url)
-		downloadPng(fileName)
+	const handleDownload = async () => {
+		if (encodedData === null) {
+			return
+		}
+
+		const { format } = settings.output
+		const blob = await renderQr(
+			buildQrOptions({ settings, data: encodedData, foregroundColor }),
+			format,
+		)
+		const baseName = getDownloadFileName(settings.content.url).replace(
+			/\.png$/,
+			'',
+		)
+		downloadBlob(blob, `${baseName}.${format}`)
 	}
 
 	return (
@@ -139,7 +121,8 @@ export default function QRStudioPage () {
 						<QRFormPanel
 							settings={settings}
 							detectedLogoColor={detectedColor}
-							onChange={handleUpdateState}
+							onContentChange={handleContentChange}
+							onStyleChange={handleStyleChange}
 							onReset={handleReset}
 						/>
 					</Panel>
@@ -152,7 +135,7 @@ export default function QRStudioPage () {
 						<QRPreviewPanel containerRef={containerRef} />
 						<div className='qr-panel__section'>
 							<DownloadControls
-								onDownloadPng={handleDownloadPng}
+								onDownloadPng={() => void handleDownload()}
 								isDownloadDisabled={isDownloadDisabled}
 							/>
 						</div>

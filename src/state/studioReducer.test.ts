@@ -1,0 +1,106 @@
+import { describe, expect, it } from 'vitest'
+import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
+import {
+	createInitialState,
+	getEncodedData,
+	studioReducer,
+} from './studioReducer'
+
+describe('getEncodedData', () => {
+	it('returns the trimmed URL when it is valid', () => {
+		expect(getEncodedData({ url: ' https://example.com/a ' })).toBe(
+			'https://example.com/a',
+		)
+	})
+
+	it('returns null when the URL is not valid', () => {
+		expect(getEncodedData({ url: 'example.com' })).toBeNull()
+		expect(getEncodedData({ url: '' })).toBeNull()
+	})
+})
+
+describe('studioReducer', () => {
+	const initial = createInitialState()
+
+	it('starts with the default settings and previews the default URL', () => {
+		expect(initial.settings).toEqual(DEFAULT_QR_SETTINGS)
+		expect(initial.previewData).toBe('https://example.com')
+	})
+
+	it('falls back to the default preview when the given content is invalid', () => {
+		const state = createInitialState({
+			...DEFAULT_QR_SETTINGS,
+			content: { url: 'nope' },
+		})
+		expect(state.previewData).toBe('https://example.com')
+	})
+
+	it('updates content and follows it in the preview while it is valid', () => {
+		const next = studioReducer(initial, {
+			type: 'updateContent',
+			payload: { url: 'https://example.org' },
+		})
+		expect(next.settings.content.url).toBe('https://example.org')
+		expect(next.previewData).toBe('https://example.org')
+	})
+
+	it('keeps the last valid preview while the content is invalid', () => {
+		const typing = studioReducer(initial, {
+			type: 'updateContent',
+			payload: { url: 'https://exa' },
+		})
+		const broken = studioReducer(typing, {
+			type: 'updateContent',
+			payload: { url: 'exa' },
+		})
+		expect(broken.settings.content.url).toBe('exa')
+		expect(broken.previewData).toBe('https://exa')
+	})
+
+	it('merges style and output updates without touching other slices', () => {
+		const styled = studioReducer(initial, {
+			type: 'updateStyle',
+			payload: { foregroundColor: '#112233' },
+		})
+		expect(styled.settings.style).toEqual({
+			...DEFAULT_QR_SETTINGS.style,
+			foregroundColor: '#112233',
+		})
+		expect(styled.settings.content).toBe(initial.settings.content)
+
+		const sized = studioReducer(styled, {
+			type: 'updateOutput',
+			payload: { size: 1024 },
+		})
+		expect(sized.settings.output.size).toBe(1024)
+		expect(sized.settings.style).toBe(styled.settings.style)
+	})
+
+	it('resets only the colours', () => {
+		const changed = studioReducer(initial, {
+			type: 'updateStyle',
+			payload: {
+				foregroundColor: '#ff0000',
+				backgroundColor: '#00ff00',
+				autoMatchLogoColor: true,
+			},
+		})
+		const reset = studioReducer(changed, { type: 'resetColors' })
+		expect(reset.settings.style.foregroundColor).toBe('#000000')
+		expect(reset.settings.style.backgroundColor).toBe('#ffffff')
+		expect(reset.settings.style.autoMatchLogoColor).toBe(true)
+	})
+
+	it('replaces all settings at once', () => {
+		const replacement = {
+			...DEFAULT_QR_SETTINGS,
+			content: { url: 'https://example.net' },
+		}
+		const next = studioReducer(initial, {
+			type: 'replaceSettings',
+			payload: replacement,
+		})
+		expect(next.settings).toBe(replacement)
+		expect(next.previewData).toBe('https://example.net')
+	})
+})

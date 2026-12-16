@@ -24,6 +24,6 @@ describe('BRAND', () => {
 
 describe('DEFAULT_QR_SETTINGS', () => {
 	it('starts from the reserved example domain', () => {
-		expect(new URL(DEFAULT_QR_SETTINGS.url).hostname).toBe('example.com')
+		expect(new URL(DEFAULT_QR_SETTINGS.content.url).hostname).toBe('example.com')
 	})
 })

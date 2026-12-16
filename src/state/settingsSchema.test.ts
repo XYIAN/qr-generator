@@ -1,0 +1,80 @@
+import { describe, expect, it } from 'vitest'
+import { DEFAULT_QR_SETTINGS } from '@/constants/qrDefaults'
+import { SETTINGS_SCHEMA_VERSION } from '@/types/qrTypes'
+import { migrateSettings } from './settingsSchema'
+
+describe('migrateSettings', () => {
+	it('returns the defaults for anything that is not an object', () => {
+		for (const input of [undefined, null, 42, 'settings', [], true]) {
+			expect(migrateSettings(input)).toEqual(DEFAULT_QR_SETTINGS)
+		}
+	})
+
+	it('returns a copy, not the shared defaults object', () => {
+		const result = migrateSettings(null)
+		result.style.foregroundColor = '#123456'
+		expect(DEFAULT_QR_SETTINGS.style.foregroundColor).toBe('#000000')
+	})
+
+	it('keeps valid current settings unchanged', () => {
+		const input = {
+			...DEFAULT_QR_SETTINGS,
+			content: { url: 'https://example.org/a' },
+			style: { ...DEFAULT_QR_SETTINGS.style, foregroundColor: '#112233' },
+			output: { size: 1024, margin: 40, format: 'svg' },
+		}
+		expect(migrateSettings(input)).toEqual(input)
+	})
+
+	it('upgrades the version 0 flat shape', () => {
+		const flat = {
+			url: 'https://example.net',
+			width: 320,
+			height: 320,
+			margin: 12,
+			foregroundColor: '#1e1b4b',
+			backgroundColor: '#f8fafc',
+			useLogo: true,
+			logoSrc: '/logos/ring-mark.svg',
+			autoMatchLogoColor: true,
+		}
+		expect(migrateSettings(flat)).toEqual({
+			schemaVersion: SETTINGS_SCHEMA_VERSION,
+			content: { url: 'https://example.net' },
+			style: {
+				foregroundColor: '#1e1b4b',
+				backgroundColor: '#f8fafc',
+				useLogo: true,
+				logoSrc: '/logos/ring-mark.svg',
+				autoMatchLogoColor: true,
+			},
+			output: { size: 320, margin: 12, format: 'png' },
+		})
+	})
+
+	it('replaces invalid fields with defaults and drops unknown ones', () => {
+		const result = migrateSettings({
+			schemaVersion: 1,
+			content: { url: 7, extra: 'x' },
+			style: { foregroundColor: 'red', backgroundColor: '#fff', useLogo: 'yes' },
+			output: { size: 'big', margin: -5, format: 'gif' },
+			somethingElse: true,
+		})
+		expect(result).toEqual({
+			...DEFAULT_QR_SETTINGS,
+			output: { ...DEFAULT_QR_SETTINGS.output, margin: 0 },
+		})
+	})
+
+	it('clamps the export size', () => {
+		expect(migrateSettings({ output: { size: 10 } }).output.size).toBe(64)
+		expect(migrateSettings({ output: { size: 99999 } }).output.size).toBe(4096)
+		expect(migrateSettings({ output: { size: 511.6 } }).output.size).toBe(512)
+	})
+
+	it('turns the logo off when there is no logo source', () => {
+		expect(
+			migrateSettings({ style: { useLogo: true, logoSrc: null } }).style.useLogo,
+		).toBe(false)
+	})
+})
