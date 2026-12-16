@@ -146,9 +146,9 @@ export default function ExportControls ({
 				)}
 			</div>
 			<div>
-				<label className='qr-panel__field-label' id='format-label'>
+				<span className='qr-panel__field-label' id='format-label'>
 					Format
-				</label>
+				</span>
 				<SelectButton
 					value={output.format}
 					options={formatOptions}

@@ -61,3 +61,17 @@ test('a dense code at the smallest size still draws its modules', async ({ page 
 	expect(width).toBe(128)
 	expect(darkRatio).toBeGreaterThan(0.2)
 })
+
+test('logo and format controls can be found by their visible labels', async ({ page }) => {
+	await page.goto('/')
+	await page.getByTestId('logo-input').setInputFiles(SAMPLE_LOGO)
+
+	const logoSize = page.getByRole('slider', { name: /^Logo size: 30% of the code$/ })
+	await expect(logoSize).toBeVisible()
+	await logoSize.focus()
+	await logoSize.press('ArrowRight')
+	await expect(page.getByRole('slider', { name: /^Logo size: 31% of the code$/ })).toBeFocused()
+
+	await expect(page.getByRole('slider', { name: /^Padding: \d+$/ })).toBeVisible()
+	await expect(page.getByRole('group', { name: 'Format' })).toBeVisible()
+})
