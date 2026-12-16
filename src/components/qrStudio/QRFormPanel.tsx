@@ -1,10 +1,13 @@
 import { Panel } from 'primereact/panel'
+import { TabPanel, TabView } from 'primereact/tabview'
+import type { BatchParseResult } from '@/batch/batchRows'
 import { getErrorCorrectionLevel } from '@/qr/buildQrOptions'
 import type {
 	ContentSettings,
 	QRSettings,
 	StyleSettings,
 } from '@/types/qrTypes'
+import BatchPanel, { type BatchInput } from './BatchPanel'
 import ContentForm from './ContentForm'
 import LogoSelector from './LogoSelector'
 import StyleControls from './StyleControls'
@@ -15,7 +18,14 @@ interface QRFormPanelProps {
 	onContentChange: (nextValue: Partial<ContentSettings>) => void
 	onStyleChange: (nextValue: Partial<StyleSettings>) => void
 	onReset: () => void
+	mode: StudioMode
+	onModeChange: (mode: StudioMode) => void
+	batchInput: BatchInput
+	batchResult: BatchParseResult
+	onBatchChange: (nextValue: Partial<BatchInput>) => void
 }
+
+export type StudioMode = 'single' | 'batch'
 
 export default function QRFormPanel ({
 	settings,
@@ -23,6 +33,11 @@ export default function QRFormPanel ({
 	onContentChange,
 	onStyleChange,
 	onReset,
+	mode,
+	onModeChange,
+	batchInput,
+	batchResult,
+	onBatchChange,
 }: QRFormPanelProps) {
 	return (
 		<div className='qr-panel'>
@@ -31,11 +46,29 @@ export default function QRFormPanel ({
 				<p>Choose what it opens, add a logo if you like, and style it.</p>
 			</div>
 			<Panel header='Content' className='qr-panel__section'>
-				<ContentForm
-					content={settings.content}
-					errorCorrectionLevel={getErrorCorrectionLevel(settings)}
-					onChange={onContentChange}
-				/>
+				<TabView
+					className='studio-mode'
+					activeIndex={mode === 'batch' ? 1 : 0}
+					onTabChange={(event) => onModeChange(event.index === 1 ? 'batch' : 'single')}
+				>
+					<TabPanel header='One code'>
+						<div className='qr-panel__stack'>
+							<ContentForm
+								content={settings.content}
+								errorCorrectionLevel={getErrorCorrectionLevel(settings)}
+								onChange={onContentChange}
+							/>
+						</div>
+					</TabPanel>
+					<TabPanel header='Batch'>
+						<BatchPanel
+							input={batchInput}
+							result={batchResult}
+							settings={settings}
+							onChange={onBatchChange}
+						/>
+					</TabPanel>
+				</TabView>
 			</Panel>
 			<Panel header='Logo' className='qr-panel__section'>
 				<p className='qr-panel__hint'>Optional. Put any logo in the middle of the code.</p>

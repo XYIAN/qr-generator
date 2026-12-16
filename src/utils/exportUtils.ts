@@ -83,3 +83,7 @@ export function canCopyImages (): boolean {
 export async function copyPngToClipboard (png: Promise<Blob>): Promise<void> {
 	await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })])
 }
+
+export function buildZipName (name: string): string {
+	return `${sanitizeFileBase(name.replace(/\.zip$/i, '')) || 'qr-codes'}.zip`
+}

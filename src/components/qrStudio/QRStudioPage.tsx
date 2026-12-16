@@ -6,6 +6,8 @@ import { Divider } from 'primereact/divider'
 import { Panel } from 'primereact/panel'
 import { Toast } from 'primereact/toast'
 import AppShell from '@/components/appShell/AppShell'
+import { parseBatchInput } from '@/batch/batchRows'
+import { exportBatchZip } from '@/batch/exportZip'
 import { BRAND } from '@/constants/brand'
 import { useLogoColor } from '@/hooks/useLogoColor'
 import { useQrPreview } from '@/hooks/useQRCodeStyling'
@@ -27,6 +29,7 @@ import type {
 } from '@/types/qrTypes'
 import {
 	buildFileName,
+	buildZipName,
 	canCopyImages,
 	copyPngToClipboard,
 } from '@/utils/exportUtils'
@@ -37,7 +40,8 @@ import {
 	revokeObjectUrl,
 } from '@/utils/fileUtils'
 import ExportControls from './ExportControls'
-import QRFormPanel from './QRFormPanel'
+import type { BatchInput } from './BatchPanel'
+import QRFormPanel, { type StudioMode } from './QRFormPanel'
 import QRPreviewPanel from './QRPreviewPanel'
 
 const PREVIEW_SIZE = 320
@@ -53,6 +57,31 @@ export default function QRStudioPage () {
 	const objectUrlRef = React.useRef<string | null>(null)
 	const toastRef = React.useRef<Toast>(null)
 	const [isBusy, setIsBusy] = React.useState(false)
+	const [mode, setMode] = React.useState<StudioMode>('single')
+	const [batchInput, setBatchInput] = React.useState<BatchInput>({
+		text: '',
+		format: 'list',
+		kind: 'url',
+	})
+	const [progress, setProgress] = React.useState<number | null>(null)
+	const abortRef = React.useRef<AbortController | null>(null)
+	const errorCorrectionLevel = getErrorCorrectionLevel(settings)
+	const batchResult = React.useMemo(
+		() =>
+			parseBatchInput(
+				batchInput.text,
+				batchInput.format,
+				batchInput.kind,
+				errorCorrectionLevel,
+			),
+		[batchInput, errorCorrectionLevel],
+	)
+	const batchValidRows = batchResult.rows.filter((row) => row.data !== null)
+	const isBatch = mode === 'batch'
+	const shownData =
+		isBatch && batchValidRows.length > 0
+			? (batchValidRows[0].data as string)
+			: previewData
 	const canCopy = React.useSyncExternalStore(
 		() => () => undefined,
 		canCopyImages,
@@ -94,11 +123,11 @@ export default function QRStudioPage () {
 		() =>
 			buildQrOptions({
 				settings,
-				data: previewData,
+				data: shownData,
 				size: PREVIEW_SIZE,
 				foregroundColor,
 			}),
-		[foregroundColor, previewData, settings],
+		[foregroundColor, shownData, settings],
 	)
 	const { containerRef } = useQrPreview(previewOptions)
 
@@ -118,11 +147,10 @@ export default function QRStudioPage () {
 		dispatch({ type: 'updateOutput', payload })
 	}
 
-	const encodedData = getEncodedData(
-		settings.content,
-		getErrorCorrectionLevel(settings),
-	)
-	const isDownloadDisabled = encodedData === null
+	const encodedData = getEncodedData(settings.content, errorCorrectionLevel)
+	const isDownloadDisabled = isBatch
+		? batchValidRows.length === 0
+		: encodedData === null
 	const defaultFileBase = getDefaultFileBase(settings.content)
 
 	const renderExport = (format: OutputSettings['format']) =>
@@ -139,7 +167,37 @@ export default function QRStudioPage () {
 		})
 	}
 
+	const handleBatchDownload = async () => {
+		const controller = new AbortController()
+		abortRef.current = controller
+		setIsBusy(true)
+		setProgress(0)
+		try {
+			const zip = await exportBatchZip({
+				rows: batchResult.rows,
+				settings,
+				foregroundColor,
+				signal: controller.signal,
+				onProgress: (done, total) => setProgress(done / total),
+			})
+			downloadBlob(zip, buildZipName(settings.output.fileName))
+		} catch (error) {
+			if (!(error instanceof DOMException && error.name === 'AbortError')) {
+				showError('ZIP export failed', error)
+			}
+		} finally {
+			abortRef.current = null
+			setIsBusy(false)
+			setProgress(null)
+		}
+	}
+
 	const handleDownload = async () => {
+		if (isBatch) {
+			await handleBatchDownload()
+			return
+		}
+
 		if (encodedData === null) {
 			return
 		}
@@ -185,6 +243,12 @@ export default function QRStudioPage () {
 							onContentChange={handleContentChange}
 							onStyleChange={handleStyleChange}
 							onReset={handleReset}
+							mode={mode}
+							onModeChange={setMode}
+							batchInput={batchInput}
+							batchResult={batchResult}
+							onBatchChange={(next) =>
+								setBatchInput((current) => ({ ...current, ...next }))}
 						/>
 					</Panel>
 				</Card>
@@ -210,6 +274,9 @@ export default function QRStudioPage () {
 								onChange={handleOutputChange}
 								onDownload={() => void handleDownload()}
 								onCopy={() => void handleCopy()}
+								batchCount={isBatch ? batchValidRows.length : null}
+								progress={progress}
+								onCancel={() => abortRef.current?.abort()}
 							/>
 						</div>
 						<Divider />

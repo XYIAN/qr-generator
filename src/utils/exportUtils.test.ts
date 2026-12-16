@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
 	buildFileName,
+	buildZipName,
 	canCopyImages,
 	clampExportSize,
 	printSizeToPixels,
@@ -86,5 +87,14 @@ describe('printSizeToPixels', () => {
 describe('canCopyImages', () => {
 	it('is false outside a browser', () => {
 		expect(canCopyImages()).toBe(false)
+	})
+})
+
+describe('buildZipName', () => {
+	it('adds .zip once and falls back to qr-codes', () => {
+		expect(buildZipName('menus')).toBe('menus.zip')
+		expect(buildZipName('menus.zip')).toBe('menus.zip')
+		expect(buildZipName('')).toBe('qr-codes.zip')
+		expect(buildZipName('a/b')).toBe('a-b.zip')
 	})
 })
