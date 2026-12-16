@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { MAX_BATCH_ROWS, makeUniqueFileBases, parseBatchInput } from './batchRows'
+import {
+	MAX_BATCH_ROWS,
+	makeUniqueFileBases,
+	makeUniqueFileNames,
+	parseBatchInput,
+} from './batchRows'
 
 describe('makeUniqueFileBases', () => {
 	it('numbers repeats from 2, ignoring case', () => {
@@ -96,5 +101,41 @@ describe('parseBatchInput: CSV', () => {
 	it('skips rows with an empty value', () => {
 		const { rows } = parseBatchInput('value,filename\n,orphan\nhi,x', 'csv', 'text', 'Q')
 		expect(rows.map((row) => row.value)).toEqual(['hi'])
+	})
+})
+
+describe('makeUniqueFileBases: long names', () => {
+	it('cuts a long name before adding the counter, so it stays unique and short', () => {
+		const long = 'a'.repeat(100)
+		const [first, second] = makeUniqueFileBases([long, long])
+		expect(first).toBe(long)
+		expect(second).toBe(`${'a'.repeat(98)}-2`)
+		expect(second.length).toBe(100)
+	})
+})
+
+describe('makeUniqueFileNames', () => {
+	it('makes names unique after the extension is added', () => {
+		expect(makeUniqueFileNames(['menu', 'menu.png', 'MENU'], 'png')).toEqual([
+			'menu.png',
+			'menu-2.png',
+			'MENU-3.png',
+		])
+	})
+
+	it('uses .jpg for JPEG and a fallback for empty names', () => {
+		expect(makeUniqueFileNames(['', '...'], 'jpeg')).toEqual(['qr-code.jpg', 'qr-code-2.jpg'])
+	})
+
+	it('never repeats a name for CSV file names that collide once sanitized', () => {
+		const { rows } = parseBatchInput(
+			'value,filename\nhttps://example.com/1,menu.png\nhttps://example.com/2,menu.png.png\n'
+				+ `https://example.com/3,${'b'.repeat(120)}\nhttps://example.com/4,${'b'.repeat(120)}`,
+			'csv',
+			'url',
+			'Q',
+		)
+		const names = makeUniqueFileNames(rows.map((row) => row.fileBase), 'png')
+		expect(new Set(names.map((name) => name.toLowerCase())).size).toBe(names.length)
 	})
 })

@@ -96,7 +96,7 @@ export function getFirstImageFile (files: Iterable<File> | null | undefined): Fi
 }
 
 /**
- * Returns an object URL for the logo. Large rasters are redrawn at most
+ * Returns an object URL for the logo. Rasters are redrawn as PNG, at most
  * MAX_LOGO_EDGE px on the long edge. SVGs are used as they are: they are only
  * ever drawn through <img> or canvas, never inlined, so scripts inside them
  * cannot run.
@@ -106,12 +106,11 @@ export async function prepareLogo (file: File): Promise<string> {
 		return URL.createObjectURL(file)
 	}
 
+	// Every raster is redrawn, even when it is small enough already: the
+	// redrawn copy carries none of the original's metadata (EXIF, GPS), which
+	// would otherwise be embedded in SVG exports.
 	const bitmap = await createImageBitmap(file)
 	const target = getDownscaledDimensions(bitmap.width, bitmap.height)
-	if (!target.isScaled) {
-		bitmap.close()
-		return URL.createObjectURL(file)
-	}
 
 	const canvas = document.createElement('canvas')
 	canvas.width = target.width

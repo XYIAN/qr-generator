@@ -34,6 +34,8 @@ interface ExportControlsProps {
 	onChange: (nextValue: Partial<OutputSettings>) => void
 	onDownload: () => void
 	onCopy: () => void
+	/** Smallest size that keeps every module at least 2 px; null if unknown. */
+	minimumSize?: number | null
 	/** Set in batch mode: how many codes the ZIP will hold. */
 	batchCount?: number | null
 	/** Batch progress from 0 to 1 while a ZIP is being built. */
@@ -64,6 +66,7 @@ export default function ExportControls ({
 	onChange,
 	onDownload,
 	onCopy,
+	minimumSize = null,
 	batchCount = null,
 	progress = null,
 	onCancel,
@@ -127,6 +130,13 @@ export default function ExportControls ({
 						}
 					}}
 				/>
+				{minimumSize != null && output.size < minimumSize && (
+					<Message
+						className='qr-panel__message'
+						severity='warn'
+						text={`At ${output.size} px each module of this code is under 2 px, so it may not scan or may not render. Choose at least ${minimumSize} px.`}
+					/>
+				)}
 				{isQuietZoneTooSmall(output.quietZone) && (
 					<Message
 						className='qr-panel__message'

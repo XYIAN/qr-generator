@@ -77,3 +77,63 @@ describe('exportBatchZip', () => {
 		}
 	})
 })
+
+describe('exportBatchZip: failures and cancel', () => {
+	const many = parseBatchInput(
+		Array.from({ length: 12 }, (_, index) => `https://example.com/${index}`).join('\n'),
+		'list',
+		'url',
+		'Q',
+	).rows
+
+	it('stops every worker after one render fails and reports no late progress', async () => {
+		const { renderQr } = await import('@/qr/renderQr')
+		let calls = 0
+		vi.mocked(renderQr).mockImplementation(async (options) => {
+			calls += 1
+			const data = String(options.data)
+			if (data.endsWith('/1')) {
+				throw new Error('render failed')
+			}
+
+			await new Promise((resolve) => setTimeout(resolve, 10))
+			return new Blob([data])
+		})
+		const onProgress = vi.fn()
+		await expect(
+			exportBatchZip({ rows: many, settings: DEFAULT_QR_SETTINGS, onProgress }),
+		).rejects.toThrow('render failed')
+		const callsAtFailure = calls
+		const progressAtFailure = onProgress.mock.calls.length
+		await new Promise((resolve) => setTimeout(resolve, 50))
+		expect(calls).toBe(callsAtFailure)
+		expect(calls).toBeLessThan(many.length)
+		expect(onProgress.mock.calls.length).toBe(progressAtFailure)
+	})
+
+	it('reports no progress after a cancel mid-export', async () => {
+		const { renderQr } = await import('@/qr/renderQr')
+		vi.mocked(renderQr).mockImplementation(async (options) => {
+			await new Promise((resolve) => setTimeout(resolve, 10))
+			return new Blob([String(options.data)])
+		})
+		const controller = new AbortController()
+		const onProgress = vi.fn((done: number) => {
+			if (done === 2) {
+				controller.abort()
+			}
+		})
+		await expect(
+			exportBatchZip({
+				rows: many,
+				settings: DEFAULT_QR_SETTINGS,
+				onProgress,
+				signal: controller.signal,
+			}),
+		).rejects.toThrow('Export cancelled.')
+		const progressAtCancel = onProgress.mock.calls.length
+		await new Promise((resolve) => setTimeout(resolve, 50))
+		expect(onProgress.mock.calls.length).toBe(progressAtCancel)
+		expect(progressAtCancel).toBeLessThan(many.length)
+	})
+})

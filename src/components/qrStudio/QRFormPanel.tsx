@@ -1,7 +1,7 @@
 import { Panel } from 'primereact/panel'
 import { TabPanel, TabView } from 'primereact/tabview'
 import type { BatchParseResult } from '@/batch/batchRows'
-import { getErrorCorrectionLevel } from '@/qr/buildQrOptions'
+import { getErrorCorrectionLevel, getMatchedForeground } from '@/qr/buildQrOptions'
 import type {
 	ContentSettings,
 	QRSettings,
@@ -20,6 +20,8 @@ interface QRFormPanelProps {
 	onReset: () => void
 	mode: StudioMode
 	onModeChange: (mode: StudioMode) => void
+	/** True while a batch export runs: the tabs stay put so Cancel stays visible. */
+	isModeLocked?: boolean
 	batchInput: BatchInput
 	batchResult: BatchParseResult
 	onBatchChange: (nextValue: Partial<BatchInput>) => void
@@ -35,6 +37,7 @@ export default function QRFormPanel ({
 	onReset,
 	mode,
 	onModeChange,
+	isModeLocked = false,
 	batchInput,
 	batchResult,
 	onBatchChange,
@@ -49,9 +52,13 @@ export default function QRFormPanel ({
 				<TabView
 					className='studio-mode'
 					activeIndex={mode === 'batch' ? 1 : 0}
-					onTabChange={(event) => onModeChange(event.index === 1 ? 'batch' : 'single')}
+					onTabChange={(event) => {
+						if (!isModeLocked) {
+							onModeChange(event.index === 1 ? 'batch' : 'single')
+						}
+					}}
 				>
-					<TabPanel header='One code'>
+					<TabPanel header='One code' disabled={isModeLocked && mode === 'batch'}>
 						<div className='qr-panel__stack'>
 							<ContentForm
 								content={settings.content}
@@ -65,6 +72,7 @@ export default function QRFormPanel ({
 							input={batchInput}
 							result={batchResult}
 							settings={settings}
+							foregroundColor={getMatchedForeground(settings.style, detectedLogoColor)}
 							onChange={onBatchChange}
 						/>
 					</TabPanel>

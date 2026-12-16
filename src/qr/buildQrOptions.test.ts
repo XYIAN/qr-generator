@@ -4,6 +4,7 @@ import type { QRSettings } from '@/types/qrTypes'
 import {
 	buildQrOptions,
 	getErrorCorrectionLevel,
+	getMatchedForeground,
 	isBackgroundTransparent,
 } from './buildQrOptions'
 import { getModuleCount } from './qrMatrix'
@@ -170,5 +171,29 @@ describe('buildQrOptions', () => {
 		)
 		expect(isBackgroundTransparent(jpeg.style, 'jpeg')).toBe(false)
 		expect(isBackgroundTransparent(jpeg.style, 'svg')).toBe(true)
+	})
+})
+
+describe('buildQrOptions: module rounding', () => {
+	it('uses whole-pixel modules at normal sizes', () => {
+		const options = buildQrOptions({ settings: DEFAULT_QR_SETTINGS, data: 'https://example.com' })
+		expect(options.dotsOptions?.roundSize).toBe(true)
+	})
+
+	it('uses fractional modules when a dense code is drawn small, so it is never blank', () => {
+		const options = buildQrOptions({
+			settings: DEFAULT_QR_SETTINGS,
+			data: 'x'.repeat(400),
+			size: 96,
+		})
+		expect(options.dotsOptions?.roundSize).toBe(false)
+	})
+})
+
+describe('getMatchedForeground', () => {
+	it('returns the logo colour only when matching is on and a colour was found', () => {
+		expect(getMatchedForeground({ autoMatchLogoColor: true }, '#123456')).toBe('#123456')
+		expect(getMatchedForeground({ autoMatchLogoColor: true }, null)).toBeUndefined()
+		expect(getMatchedForeground({ autoMatchLogoColor: false }, '#123456')).toBeUndefined()
 	})
 })

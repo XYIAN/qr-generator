@@ -11,7 +11,7 @@ export const FORMAT_LABELS: Record<FileExtension, string> = {
 	webp: 'WebP',
 }
 
-const FILE_EXTENSIONS: Record<FileExtension, string> = {
+export const FILE_EXTENSIONS: Record<FileExtension, string> = {
 	png: 'png',
 	svg: 'svg',
 	jpeg: 'jpg',
@@ -33,15 +33,30 @@ export function clampExportSize (value: number): number {
  * separators and characters that Windows or macOS reject, and turns runs of
  * spaces into dashes. Returns '' when nothing usable is left.
  */
-export function sanitizeFileBase (name: string): string {
+export const MAX_FILE_BASE_LENGTH = 100
+
+function sanitizeOnce (name: string): string {
 	return name
 		.trim()
 		.replace(KNOWN_EXTENSION, '')
 		.replace(/[\\/:*?"<>|\p{Cc}]+/gu, '-')
 		.replace(/\s+/g, '-')
 		.replace(/-{2,}/g, '-')
+		.slice(0, MAX_FILE_BASE_LENGTH)
 		.replace(/^[-.]+|[-.]+$/g, '')
-		.slice(0, 100)
+}
+
+export function sanitizeFileBase (name: string): string {
+	// Repeated until nothing changes, so a sanitized name stays the same when
+	// it is sanitized again (`a.png.png`, or a cut that ends in `.png`).
+	let current = name
+	let next = sanitizeOnce(current)
+	while (next !== current) {
+		current = next
+		next = sanitizeOnce(current)
+	}
+
+	return next
 }
 
 export function buildFileName (

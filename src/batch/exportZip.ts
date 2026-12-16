@@ -3,8 +3,8 @@ import type { FileExtension } from 'qr-code-styling'
 import { buildQrOptions } from '@/qr/buildQrOptions'
 import { renderQr } from '@/qr/renderQr'
 import type { QRSettings } from '@/types/qrTypes'
-import { buildFileName } from '@/utils/exportUtils'
 import type { BatchRow } from './batchRows'
+import { makeUniqueFileNames } from './batchRows'
 
 /** How many codes render at the same time. */
 export const BATCH_CONCURRENCY = 4
@@ -59,13 +59,23 @@ export async function exportBatchZip ({
 	const rendered: Uint8Array[] = new Array(valid.length)
 	let nextIndex = 0
 	let doneCount = 0
+	let isSettled = false
+
+	// Stops every worker when the caller cancels or when any render fails, so
+	// no render keeps going (or reports progress) after the export has ended.
+	const internal = new AbortController()
+	const onCallerAbort = () => internal.abort()
+	signal?.addEventListener('abort', onCallerAbort)
+	if (signal?.aborted) {
+		internal.abort()
+	}
 
 	// A few rows render at once: most of each render is the library waiting
 	// for its SVG to load as an image, not CPU work.
 	const worker = async () => {
 		while (nextIndex < valid.length) {
-			if (signal?.aborted) {
-				throw new DOMException('Export cancelled.', 'AbortError')
+			if (internal.signal.aborted) {
+				return
 			}
 
 			const index = nextIndex
@@ -74,23 +84,41 @@ export async function exportBatchZip ({
 				buildQrOptions({ settings, data: valid[index].data as string, foregroundColor }),
 				format,
 			)
+			if (internal.signal.aborted) {
+				return
+			}
+
 			rendered[index] = new Uint8Array(await blob.arrayBuffer())
 			doneCount += 1
-			onProgress?.(doneCount, valid.length)
+			if (!isSettled) {
+				onProgress?.(doneCount, valid.length)
+			}
 			await yieldToBrowser()
 		}
 	}
 
-	await Promise.all(
-		Array.from({ length: Math.min(BATCH_CONCURRENCY, valid.length) }, worker),
-	)
-	if (signal?.aborted) {
+	try {
+		await Promise.all(
+			Array.from({ length: Math.min(BATCH_CONCURRENCY, valid.length) }, () =>
+				worker().catch((error: unknown) => {
+					internal.abort()
+					throw error
+				}),
+			),
+		)
+	} finally {
+		isSettled = true
+		signal?.removeEventListener('abort', onCallerAbort)
+	}
+
+	if (internal.signal.aborted) {
 		throw new DOMException('Export cancelled.', 'AbortError')
 	}
 
+	const names = makeUniqueFileNames(valid.map((row) => row.fileBase), format)
 	const files: Zippable = {}
-	valid.forEach((row, index) => {
-		files[buildFileName(row.fileBase, 'qr-code', format)] = [
+	valid.forEach((_row, index) => {
+		files[names[index]] = [
 			rendered[index],
 			// PNG, JPEG and WebP are already compressed; only SVG shrinks.
 			{ level: format === 'svg' ? 6 : 0 },

@@ -82,7 +82,15 @@ describe('encodeEmail', () => {
 			encodeEmail({ to: ' hi@example.com ', subject: 'Hello & welcome', body: 'Line 1\nLine 2' }),
 		).toEqual({
 			ok: true,
-			data: 'mailto:hi@example.com?subject=Hello%20%26%20welcome&body=Line%201%0ALine%202',
+			data: 'mailto:hi@example.com?subject=Hello%20%26%20welcome&body=Line%201%0D%0ALine%202',
+		})
+	})
+
+	it('percent-encodes the address so ? # & % cannot start a query', () => {
+		const result = encodeEmail({ to: 'a?b#c&d%e@example.com', subject: 'Hi', body: '' })
+		expect(result).toEqual({
+			ok: true,
+			data: 'mailto:a%3Fb%23c%26d%25e@example.com?subject=Hi',
 		})
 	})
 
@@ -212,5 +220,16 @@ describe('encodeContent', () => {
 			data: 'tel:5550100',
 		})
 		expect(encodeContent({ ...content, type: 'wifi' }).ok).toBe(false)
+	})
+})
+
+describe('encodeContact: URL', () => {
+	it('keeps commas and semicolons in the URL, which is a uri value', () => {
+		const result = encodeContact({
+			...emptyContact,
+			firstName: 'Ada',
+			website: 'https://example.com/?q=1,2;x\n',
+		})
+		expect(result.ok && result.data).toContain('\r\nURL:https://example.com/?q=1,2;x\r\nEND:VCARD')
 	})
 })

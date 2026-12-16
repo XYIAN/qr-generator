@@ -6,16 +6,17 @@ import type { QRSettings } from '@/types/qrTypes'
 interface BatchThumbnailProps {
 	data: string
 	settings: QRSettings
+	foregroundColor?: string
 }
 
 /** A small PNG of one batch row, drawn with the current style. */
-export default function BatchThumbnail ({ data, settings }: BatchThumbnailProps) {
+export default function BatchThumbnail ({ data, settings, foregroundColor }: BatchThumbnailProps) {
 	const [src, setSrc] = React.useState<string | null>(null)
 
 	React.useEffect(() => {
 		let objectUrl: string | null = null
 		let isActive = true
-		void renderQr(buildQrOptions({ settings, data, size: 96 }), 'png')
+		void renderQr(buildQrOptions({ settings, data, size: 96, foregroundColor }), 'png')
 			.then((blob) => {
 				if (isActive) {
 					objectUrl = URL.createObjectURL(blob)
@@ -30,7 +31,7 @@ export default function BatchThumbnail ({ data, settings }: BatchThumbnailProps)
 				URL.revokeObjectURL(objectUrl)
 			}
 		}
-	}, [data, settings])
+	}, [data, foregroundColor, settings])
 
 	if (!src) {
 		return <span className='batch-panel__thumb batch-panel__thumb--empty' />
