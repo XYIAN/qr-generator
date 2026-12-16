@@ -23,9 +23,11 @@ export interface StyleSettings {
 export interface OutputSettings {
 	/** Edge length of the exported image, in pixels. */
 	size: number
-	/** Quiet zone around the code, in pixels. */
-	margin: number
+	/** Quiet zone around the code, in modules (4 is the standard minimum). */
+	quietZone: number
 	format: FileExtension
+	/** File name without extension; empty means "name it after the content". */
+	fileName: string
 }
 
 export const SETTINGS_SCHEMA_VERSION = 1

@@ -1,14 +1,26 @@
-import type { Options } from 'qr-code-styling'
+import type { ErrorCorrectionLevel, Options } from 'qr-code-styling'
 import type { QRSettings } from '@/types/qrTypes'
+import { getModuleCount, toQrByteString } from './qrMatrix'
+import { quietZoneToPixels } from './quietZone'
 
 export interface BuildQrOptionsInput {
 	settings: QRSettings
-	/** The string to encode. */
+	/** The text to encode. */
 	data: string
 	/** Edge length in pixels. Defaults to the export size. */
 	size?: number
 	/** Overrides the foreground, e.g. with a colour sampled from the logo. */
 	foregroundColor?: string
+}
+
+export function hasLogo (settings: QRSettings): boolean {
+	return settings.style.useLogo && Boolean(settings.style.logoSrc)
+}
+
+export function getErrorCorrectionLevel (
+	settings: QRSettings,
+): ErrorCorrectionLevel {
+	return hasLogo(settings) ? 'H' : 'Q'
 }
 
 /**
@@ -22,15 +34,16 @@ export function buildQrOptions ({
 	foregroundColor,
 }: BuildQrOptionsInput): Options {
 	const { style, output } = settings
-	const image = style.useLogo && style.logoSrc ? style.logoSrc : undefined
-	const scale = size / settings.output.size
+	const errorCorrectionLevel = getErrorCorrectionLevel(settings)
+	const encoded = toQrByteString(data)
+	const moduleCount = getModuleCount(encoded, errorCorrectionLevel) ?? 177
 
 	return {
 		width: size,
 		height: size,
-		margin: Math.round(output.margin * scale),
-		data,
-		image,
+		margin: quietZoneToPixels(output.quietZone, size, moduleCount),
+		data: encoded,
+		image: hasLogo(settings) ? (style.logoSrc as string) : undefined,
 		dotsOptions: {
 			color: foregroundColor ?? style.foregroundColor,
 		},
@@ -39,10 +52,10 @@ export function buildQrOptions ({
 		},
 		imageOptions: {
 			crossOrigin: 'anonymous',
-			margin: Math.round(6 * scale),
+			margin: Math.round(size / 50),
 		},
 		qrOptions: {
-			errorCorrectionLevel: image ? 'H' : 'Q',
+			errorCorrectionLevel,
 		},
 	}
 }

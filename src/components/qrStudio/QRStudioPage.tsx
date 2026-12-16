@@ -4,6 +4,7 @@ import React from 'react'
 import { Card } from 'primereact/card'
 import { Divider } from 'primereact/divider'
 import { Panel } from 'primereact/panel'
+import { Toast } from 'primereact/toast'
 import AppShell from '@/components/appShell/AppShell'
 import { BRAND } from '@/constants/brand'
 import { useLogoColor } from '@/hooks/useLogoColor'
@@ -15,14 +16,23 @@ import {
 	getEncodedData,
 	studioReducer,
 } from '@/state/studioReducer'
-import type { ContentSettings, StyleSettings } from '@/types/qrTypes'
+import type {
+	ContentSettings,
+	OutputSettings,
+	StyleSettings,
+} from '@/types/qrTypes'
+import {
+	buildFileName,
+	canCopyImages,
+	copyPngToClipboard,
+} from '@/utils/exportUtils'
 import {
 	downloadBlob,
 	getDownloadFileName,
 	isObjectUrl,
 	revokeObjectUrl,
 } from '@/utils/fileUtils'
-import DownloadControls from './DownloadControls'
+import ExportControls from './ExportControls'
 import QRFormPanel from './QRFormPanel'
 import QRPreviewPanel from './QRPreviewPanel'
 
@@ -37,6 +47,13 @@ export default function QRStudioPage () {
 	const { settings, previewData } = state
 	const { style } = settings
 	const objectUrlRef = React.useRef<string | null>(null)
+	const toastRef = React.useRef<Toast>(null)
+	const [isBusy, setIsBusy] = React.useState(false)
+	const canCopy = React.useSyncExternalStore(
+		() => () => undefined,
+		canCopyImages,
+		() => false,
+	)
 
 	React.useEffect(() => {
 		const currentLogoSrc = style.logoSrc
@@ -93,28 +110,68 @@ export default function QRStudioPage () {
 		dispatch({ type: 'resetColors' })
 	}
 
+	const handleOutputChange = (payload: Partial<OutputSettings>) => {
+		dispatch({ type: 'updateOutput', payload })
+	}
+
 	const encodedData = getEncodedData(settings.content)
 	const isDownloadDisabled = encodedData === null
+	const defaultFileBase = getDownloadFileName(settings.content.url).replace(
+		/\.png$/,
+		'',
+	)
+
+	const renderExport = (format: OutputSettings['format']) =>
+		renderQr(
+			buildQrOptions({ settings, data: encodedData ?? '', foregroundColor }),
+			format,
+		)
+
+	const showError = (summary: string, error: unknown) => {
+		toastRef.current?.show({
+			severity: 'error',
+			summary,
+			detail: error instanceof Error ? error.message : String(error),
+		})
+	}
 
 	const handleDownload = async () => {
 		if (encodedData === null) {
 			return
 		}
 
-		const { format } = settings.output
-		const blob = await renderQr(
-			buildQrOptions({ settings, data: encodedData, foregroundColor }),
-			format,
-		)
-		const baseName = getDownloadFileName(settings.content.url).replace(
-			/\.png$/,
-			'',
-		)
-		downloadBlob(blob, `${baseName}.${format}`)
+		const { format, fileName } = settings.output
+		setIsBusy(true)
+		try {
+			const blob = await renderExport(format)
+			downloadBlob(blob, buildFileName(fileName, defaultFileBase, format))
+		} catch (error) {
+			showError('Download failed', error)
+		} finally {
+			setIsBusy(false)
+		}
+	}
+
+	const handleCopy = async () => {
+		if (encodedData === null) {
+			return
+		}
+
+		try {
+			await copyPngToClipboard(renderExport('png'))
+			toastRef.current?.show({
+				severity: 'success',
+				summary: 'Copied',
+				detail: `PNG, ${settings.output.size} x ${settings.output.size} px`,
+			})
+		} catch (error) {
+			showError('Copy failed', error)
+		}
 	}
 
 	return (
 		<AppShell title={BRAND.name} subtitle={BRAND.tagline}>
+			<Toast ref={toastRef} position='bottom-right' />
 			<div className='studio-page__grid'>
 				<Card className='studio-page__settings'>
 					<Panel header='Settings'>
@@ -130,13 +187,22 @@ export default function QRStudioPage () {
 				<Card className='preview-panel'>
 					<Panel header='Live Preview'>
 						<div className='preview-panel__header'>
-							<p>Preview before downloading.</p>
+							<p>
+								Preview at screen size. Downloads render at {settings.output.size}{' '}
+								px.
+							</p>
 						</div>
 						<QRPreviewPanel containerRef={containerRef} />
 						<div className='qr-panel__section'>
-							<DownloadControls
-								onDownloadPng={() => void handleDownload()}
-								isDownloadDisabled={isDownloadDisabled}
+							<ExportControls
+								output={settings.output}
+								defaultFileBase={defaultFileBase}
+								isDisabled={isDownloadDisabled}
+								canCopy={canCopy}
+								isBusy={isBusy}
+								onChange={handleOutputChange}
+								onDownload={() => void handleDownload()}
+								onCopy={() => void handleCopy()}
 							/>
 						</div>
 						<Divider />

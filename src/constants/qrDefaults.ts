@@ -13,8 +13,9 @@ export const DEFAULT_QR_SETTINGS: QRSettings = {
 		autoMatchLogoColor: false,
 	},
 	output: {
-		size: 320,
-		margin: 12,
+		size: 1024,
+		quietZone: 4,
 		format: 'png',
+		fileName: '',
 	},
 }
